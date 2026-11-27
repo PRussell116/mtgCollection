@@ -6,13 +6,13 @@ plugins {
 }
 
 android {
-    namespace = "AzuroProd.mtgcollectionmanager"
+    namespace = "azuroprod.mtgcollectionmanager"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "AzuroProd.mtgcollectionmanager"
+        applicationId = "azuroprod.mtgcollectionmanager"
         minSdk = 35
         targetSdk = 37
         versionCode = 1
@@ -70,11 +70,23 @@ dependencies {
     implementation("androidx.room3:room3-runtime:$room_version")
     ksp("androidx.room3:room3-compiler:$room_version")
 
+    testImplementation(libs.kotlinx.coroutines.test)
+
+
+    // Required -- JUnit 4 framework
     testImplementation(libs.junit)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.junit)
+// Optional -- Robolectric environment
+    testImplementation(libs.androidx.core)
+// Optional -- Mockito framework
+    testImplementation(libs.mockito.core)
+// Optional -- mockito-kotlin
+    testImplementation(libs.mockito.kotlin)
+// Optional -- Mockk framework
+    testImplementation(libs.mockk)
+
+
+
+
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
