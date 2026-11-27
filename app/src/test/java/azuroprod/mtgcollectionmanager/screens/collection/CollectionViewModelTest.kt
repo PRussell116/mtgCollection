@@ -55,7 +55,7 @@ class CollectionViewModelTest {
         viewModel = CollectionViewModel(fakeCardRepository, fakeDeckRepository)
         advanceUntilIdle()
 
-        assertEquals(testDecks, viewModel.uiState.value.decks)
+        assertEquals(testDecks, viewModel.CollectionUiState.value.decks)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -78,7 +78,7 @@ class CollectionViewModelTest {
         viewModel.search("Lotus")
         advanceUntilIdle()
 
-        assertEquals(mockCards, viewModel.uiState.value.cards)
+        assertEquals(mockCards, viewModel.CollectionUiState.value.cards)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -90,7 +90,7 @@ class CollectionViewModelTest {
         viewModel.search("   ")
         advanceUntilIdle()
 
-        assertEquals(emptyList<Card>(), viewModel.uiState.value.cards)
+        assertEquals(emptyList<Card>(), viewModel.CollectionUiState.value.cards)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -106,7 +106,7 @@ class CollectionViewModelTest {
         fakeDeckRepository.emitDeckCount(1)
         advanceUntilIdle()
 
-        assertEquals(newDecks, viewModel.uiState.value.decks)
+        assertEquals(newDecks, viewModel.CollectionUiState.value.decks)
     }
 
     @Test

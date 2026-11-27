@@ -20,19 +20,19 @@ class CollectionViewModel @Inject constructor(
     private val cardRepository: CardRepository,
     private val deckRepository: DeckRepository
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(
-        uiState(
+    private val _collectionUiState = MutableStateFlow(
+        CollectionUiState(
             cards = emptyList(),
             decks = emptyList()
         )
     )
-    val uiState: StateFlow<uiState> = _uiState.asStateFlow()
+    val CollectionUiState: StateFlow<CollectionUiState> = _collectionUiState.asStateFlow()
     fun search(query: String){
         viewModelScope.launch {
             if (query.isNotBlank()){
                 val res = cardRepository.searchCards(query)
                 //Log.d(TAG, "search: cards ${res.data} ")
-                _uiState.update { currentState ->
+                _collectionUiState.update { currentState ->
                     currentState.copy(
                         cards = res.data
                     )
@@ -43,7 +43,7 @@ class CollectionViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            _uiState.update { currentState ->
+            _collectionUiState.update { currentState ->
                 currentState.copy(
                     decks = deckRepository.getAll()
                 )
@@ -52,7 +52,7 @@ class CollectionViewModel @Inject constructor(
 
         viewModelScope.launch {
             deckRepository.deckCount.collectLatest {
-                _uiState.update { currentState ->
+                _collectionUiState.update { currentState ->
                     currentState.copy(
                         decks = deckRepository.getAll()
                     )
@@ -66,7 +66,7 @@ class CollectionViewModel @Inject constructor(
     }
 }
 
-data class uiState(
+data class CollectionUiState(
     val decks: List<Deck>,
     val cards: List<Card>
 )

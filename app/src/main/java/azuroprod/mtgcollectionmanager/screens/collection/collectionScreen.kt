@@ -1,7 +1,6 @@
-package azuroprod.mtgcollectionmanager.screens
+package azuroprod.mtgcollectionmanager.screens.collection
 
-import azuroprod.mtgcollectionmanager.screens.collection.CardTile
-import azuroprod.mtgcollectionmanager.screens.collection.CollectionViewModel
+import androidx.compose.animation.Crossfade
 import azuroprod.mtgcollectionmanager.screens.components.DeckPreview
 import azuroprod.mtgcollectionmanager.screens.components.SearchBar
 import androidx.compose.foundation.background
@@ -30,59 +29,67 @@ fun CollectionScreen(
     modifier: Modifier = Modifier,
     viewModel: CollectionViewModel = hiltViewModel(),
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by viewModel.CollectionUiState.collectAsStateWithLifecycle()
     Scaffold(
         modifier = modifier.background(MaterialTheme.colorScheme.background),
         floatingActionButton = {
-            Button(
-                onClick = onAddDeckClick
-            ){
-                Text(
-                    text = "Add deck"
-                )
+            if(uiState.decks.isNotEmpty()){
+                Button(
+                    onClick = onAddDeckClick
+                ){
+                    Text(
+                        text = "Add deck"
+                    )
+                }
             }
         }
 
     ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding)) {
-            SearchBar(
-                search = viewModel::search
-            )
+        Crossfade(
+            targetState = uiState.decks.isEmpty(),
+        ) { noDecks ->
+            if (noDecks){
+                CollectionWithNoDecks(
+                    onCreateClick = onAddDeckClick,
+                    onScanClick = {},
+                    onImportCSVClick = {},
+                    modifier = Modifier.padding(innerPadding)
+                )
 
-            LazyVerticalGrid(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                columns = GridCells.Fixed(2),
-                contentPadding = PaddingValues(10.dp),
-                modifier = Modifier
-
-            ){
-                items(uiState.decks){
-                    DeckPreview(
-                        image = it.img ?: "",
-                        name = it.name
-                    )
-                }
-
-
-                items(uiState.cards){
-//                val state= rememberAsyncImagePainter(
-//                    model = it.imageUris?.small,
-//                )
-                    CardTile(
-                        url = it.imageUris?.normal.toString(),
-                        title = it.name,
-                        onClick = {},
-                        onMagnify = {},
-                        prices = it.prices
+            } else {
+                Column {
+                    SearchBar(
+                        search = viewModel::search
                     )
 
+                    LazyVerticalGrid(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        columns = GridCells.Fixed(2),
+                        contentPadding = PaddingValues(10.dp),
+                        modifier = Modifier.padding(innerPadding)
 
+                    ){
+                        items(uiState.decks){
+                            DeckPreview(
+                                image = it.img ?: "",
+                                name = it.name
+                            )
+                        }
+
+
+                        items(uiState.cards){
+                            CardTile(
+                                url = it.imageUris?.normal.toString(),
+                                title = it.name,
+                                onClick = {},
+                                onMagnify = {},
+                                prices = it.prices
+                            )
+                        }
+                    }
                 }
-
             }
-
         }
-
     }
 }

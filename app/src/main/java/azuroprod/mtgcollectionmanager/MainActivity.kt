@@ -1,6 +1,6 @@
 package azuroprod.mtgcollectionmanager
 
-import azuroprod.mtgcollectionmanager.screens.CollectionScreen
+import azuroprod.mtgcollectionmanager.screens.collection.CollectionScreen
 import azuroprod.mtgcollectionmanager.screens.deckCreation.DeckCreationScreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
