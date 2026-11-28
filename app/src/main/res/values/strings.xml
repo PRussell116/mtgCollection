@@ -1,3 +1,18 @@
 <resources>
     <string name="app_name">MtgCollectionManager</string>
+    <string name="grimoire_title">GRIMOIRE</string>
+    <string name="your_collection">Your collection</string>
+    <string name="total_cards">Total cards</string>
+    <string name="estimated_value_usd">Estimated value · USD</string>
+    <string name="empty_collection_heading">Every collection starts with one card</string>
+    <string name="empty_collection_subtitle">Add your cards to track what you own, what they\'re worth, and where they\'re played.</string>
+    <string name="scan_first_card">Scan your first card</string>
+    <string name="add_cards_manually">Add cards manually</string>
+    <string name="already_have_card_list">Already have a card list?</string>
+    <string name="import_collection_csv">Import your collection from a CSV</string>
+    <string name="add_deck">Add deck</string>
+    <string name="nav_collection">Collection</string>
+    <string name="nav_decks">Decks</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_wishlist">Wishlist</string>
 </resources>

@@ -1,20 +1,20 @@
 package azuroprod.mtgcollectionmanager
 
+import androidx.annotation.StringRes
+
 enum class AppDestinations(
-    val label: String
+    @StringRes val labelRes: Int
 ) {
-    HOME("Home"),
-    COLLECTION("Collection"),
-    DECKCREATION("Deck creation"),
-    SETTINGS("Settings");
+    COLLECTION(R.string.nav_collection),
+    DECKS(R.string.nav_decks),
+    SCAN(R.string.nav_scan),
+    WISHLIST(R.string.nav_wishlist);
 
     val icon: Int
         get() = when (this) {
-            HOME -> R.drawable.ic_home
-            COLLECTION -> R.drawable.ic_favorite
-            SETTINGS -> R.drawable.ic_account_box
-            else -> {
-                R.drawable.ic_home
-            }
+            COLLECTION -> R.drawable.grid_icon
+            DECKS -> R.drawable.deck_icon
+            SCAN -> R.drawable.scan_icon
+            WISHLIST -> R.drawable.heart_icon
         }
 }

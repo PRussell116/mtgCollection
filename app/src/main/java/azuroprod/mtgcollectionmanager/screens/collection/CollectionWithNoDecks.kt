@@ -18,8 +18,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -36,11 +36,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import azuroprod.mtgcollectionmanager.R
 import azuroprod.mtgcollectionmanager.ui.theme.MtgCollectionManagerTheme
 import azuroprod.mtgcollectionmanager.ui.theme.buttonGreen
 import azuroprod.mtgcollectionmanager.ui.theme.cardBackground
@@ -73,7 +75,7 @@ fun CollectionWithNoDecks(
             ) {
                 Column {
                     Text(
-                        text = "GRIMOIRE",
+                        text = stringResource(R.string.grimoire_title),
                         color = buttonGreen,
                         style = MaterialTheme.typography.labelSmall,
                         letterSpacing = 2.sp,
@@ -81,7 +83,7 @@ fun CollectionWithNoDecks(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Your collection",
+                        text = stringResource(R.string.your_collection),
                         style = MaterialTheme.typography.headlineLarge,
                         color = Color.White,
                         fontWeight = FontWeight.Bold
@@ -98,7 +100,7 @@ fun CollectionWithNoDecks(
                     IconButton(onClick = onCreateClick) {
                         Icon(
                             imageVector = Icons.Default.Add,
-                            contentDescription = "Add",
+                            contentDescription = stringResource(R.string.add_deck),
                             tint = Color.Black
                         )
                     }
@@ -129,7 +131,7 @@ fun CollectionWithNoDecks(
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Total cards",
+                            text = stringResource(R.string.total_cards),
                             color = mutedText,
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -151,7 +153,7 @@ fun CollectionWithNoDecks(
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Estimated value · USD",
+                            text = stringResource(R.string.estimated_value_usd),
                             color = mutedText,
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -181,7 +183,7 @@ fun CollectionWithNoDecks(
 
             // Main Headings
             Text(
-                text = "Every collection starts with one card",
+                text = stringResource(R.string.empty_collection_heading),
                 style = MaterialTheme.typography.headlineMedium,
                 color = Color.White,
                 textAlign = TextAlign.Center,
@@ -192,7 +194,7 @@ fun CollectionWithNoDecks(
             Spacer(Modifier.height(12.dp))
 
             Text(
-                text = "Add your cards to track what you own, what they're worth, and where they're played.",
+                text = stringResource(R.string.empty_collection_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = mutedText,
                 textAlign = TextAlign.Center,
@@ -215,7 +217,7 @@ fun CollectionWithNoDecks(
                         .fillMaxWidth()
                 ) {
                     Text(
-                        text = "Scan your first card",
+                        text = stringResource(R.string.scan_first_card),
                         color = Color.Black,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
@@ -231,7 +233,7 @@ fun CollectionWithNoDecks(
                         .fillMaxWidth()
                 ) {
                     Text(
-                        text = "Add cards manually",
+                        text = stringResource(R.string.add_cards_manually),
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
@@ -258,20 +260,20 @@ fun CollectionWithNoDecks(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Already have a card list?",
+                            text = stringResource(R.string.already_have_card_list),
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.bodyLarge
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Import your collection from a CSV",
+                            text = stringResource(R.string.import_collection_csv),
                             color = mutedText,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
                     Icon(
-                        painter = rememberVectorPainter(Icons.Default.KeyboardArrowRight),
+                        painter = rememberVectorPainter(Icons.AutoMirrored.Filled.KeyboardArrowRight),
                         contentDescription = "Next",
                         tint = buttonGreen,
                         modifier = Modifier
