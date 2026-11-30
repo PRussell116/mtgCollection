@@ -53,6 +53,7 @@ fun CollectionWithNoDecks(
     onCreateClick: () -> Unit,
     onScanClick: () -> Unit,
     onImportCSVClick: () -> Unit,
+    onAddCardsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -64,7 +65,7 @@ fun CollectionWithNoDecks(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 24.dp)
+                .padding(horizontal = 16.dp, vertical = 13.dp)
         ) {
 
             // Top Bar: Grimoire title & Add button
@@ -225,7 +226,7 @@ fun CollectionWithNoDecks(
                 }
 
                 Button(
-                    onClick = onCreateClick,
+                    onClick = onAddCardsClick,
                     colors = ButtonDefaults.buttonColors(containerColor = cardBackground),
                     shape = RoundedCornerShape(100),
                     modifier = Modifier
@@ -295,7 +296,8 @@ private fun NoDeckPrev() {
         CollectionWithNoDecks(
             onCreateClick = {},
             onScanClick = {},
-            onImportCSVClick = {}
+            onImportCSVClick = {},
+            onAddCardsClick = {}
         )
     }
 }

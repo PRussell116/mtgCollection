@@ -1,8 +1,6 @@
 package azuroprod.mtgcollectionmanager.screens.collection
 
 import androidx.compose.animation.Crossfade
-import azuroprod.mtgcollectionmanager.screens.components.DeckPreview
-import azuroprod.mtgcollectionmanager.screens.components.SearchBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,23 +15,30 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import azuroprod.mtgcollectionmanager.screens.components.DeckPreview
+import azuroprod.mtgcollectionmanager.screens.components.SearchBar
 
 
 @Composable
 fun CollectionScreen(
     onAddDeckClick: () -> Unit,
+    onAddCardsClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CollectionViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.CollectionUiState.collectAsStateWithLifecycle()
+
     Scaffold(
         modifier = modifier.background(MaterialTheme.colorScheme.background),
         floatingActionButton = {
-            if(uiState.decks.isNotEmpty()){
+            if (uiState.decks.isNotEmpty()){
                 Button(
                     onClick = onAddDeckClick
                 ){
@@ -51,15 +56,21 @@ fun CollectionScreen(
             if (noDecks){
                 CollectionWithNoDecks(
                     onCreateClick = onAddDeckClick,
-                    onScanClick = {},
+                    onScanClick = onAddCardsClick,
                     onImportCSVClick = {},
+                    onAddCardsClick = onAddCardsClick,
                     modifier = Modifier.padding(innerPadding)
                 )
 
             } else {
                 Column {
+                    var searchQuery by remember { mutableStateOf("") }
                     SearchBar(
-                        search = viewModel::search
+                        query = searchQuery,
+                        onQueryChange = {
+                            searchQuery = it
+                            viewModel.search(it)
+                        }
                     )
 
                     LazyVerticalGrid(

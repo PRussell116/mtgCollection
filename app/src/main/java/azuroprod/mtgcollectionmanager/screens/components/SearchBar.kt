@@ -1,34 +1,101 @@
 package azuroprod.mtgcollectionmanager.screens.components
 
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.TextField
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.SearchBar
+import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.SearchBarDefaults.inputFieldColors
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlin.time.Duration.Companion.milliseconds
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import azuroprod.mtgcollectionmanager.ui.theme.MtgCollectionManagerTheme
+import azuroprod.mtgcollectionmanager.ui.theme.buttonGreen
+import azuroprod.mtgcollectionmanager.ui.theme.cardBackground
+import azuroprod.mtgcollectionmanager.ui.theme.fernBorder
+import azuroprod.mtgcollectionmanager.ui.theme.mutedText
 
-@OptIn(FlowPreview::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchBar(
-    search: (String) -> Unit,
-    modifier: Modifier = Modifier.Companion
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "Search card name…"
 ) {
-    val textFieldState = rememberTextFieldState()
-    TextField(
-        state = textFieldState
-    )
-    LaunchedEffect(textFieldState) {
-        snapshotFlow { textFieldState.text.toString() }
-            .debounce(750.milliseconds)
-            .distinctUntilChanged()
-            .collect { query ->
-                search(query)
-            }
+    var expanded by rememberSaveable { mutableStateOf(false) }
+
+    Box(
+        modifier
+            .fillMaxWidth()
+            .semantics { isTraversalGroup = true }
+    ) {
+        SearchBar(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.TopCenter)
+                .semantics { traversalIndex = 0f },
+            colors = SearchBarDefaults.colors(
+                containerColor = Color.Transparent,
+                dividerColor = Color.Transparent
+            ),
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
+            inputField = {
+                SearchBarDefaults.InputField(
+                    query = query,
+                    onQueryChange = onQueryChange,
+                    onSearch = { expanded = false },
+                    expanded = expanded,
+                    onExpandedChange = { expanded = it },
+                    placeholder = { Text(placeholder, color = mutedText) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = mutedText) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(cardBackground, RoundedCornerShape(16.dp))
+                        .border(1.dp, fernBorder, RoundedCornerShape(16.dp)),
+                    colors = inputFieldColors(
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White,
+                        cursorColor = buttonGreen,
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        disabledContainerColor = Color.Transparent
+                    )
+                )
+            },
+            expanded = expanded,
+            onExpandedChange = { expanded = it }
+        ) {
+            // Optional search suggestions content
+        }
     }
+}
 
-
+@Preview
+@Composable
+private fun SearchBarPreview() {
+    MtgCollectionManagerTheme(true) {
+        SearchBar(
+            query = "",
+            onQueryChange = {}
+        )
+    }
 }

@@ -16,9 +16,6 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaul
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -26,7 +23,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import azuroprod.mtgcollectionmanager.screens.addCards.AddCardsRoute
 import azuroprod.mtgcollectionmanager.screens.collection.CollectionScreen
+import azuroprod.mtgcollectionmanager.screens.deckCreation.DeckCreationScreen
 import azuroprod.mtgcollectionmanager.ui.theme.MtgCollectionManagerTheme
 import azuroprod.mtgcollectionmanager.ui.theme.buttonGreen
 import azuroprod.mtgcollectionmanager.ui.theme.fernBorder
@@ -51,7 +54,9 @@ class MainActivity : ComponentActivity() {
 @PreviewScreenSizes
 @Composable
 fun MtgCollectionManagerApp() {
-    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.COLLECTION) }
+    val navController = rememberNavController()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route ?: AppDestinations.COLLECTION.name
 
     val myNavigationSuiteItemColors = NavigationSuiteDefaults.itemColors(
         navigationBarItemColors = NavigationBarItemDefaults.colors(
@@ -68,20 +73,34 @@ fun MtgCollectionManagerApp() {
             navigationBarContainerColor = forestBackground,
         ),
         navigationSuiteItems = {
-            AppDestinations.entries.forEach { dest ->
-                item(
-                    icon = {
-                        Icon(
-                            painterResource(dest.icon),
-                            contentDescription = stringResource(dest.labelRes)
-                        )
-                    },
-                    label = { Text(stringResource(dest.labelRes)) },
-                    selected = dest == currentDestination,
-                    onClick = { currentDestination = dest },
-                    colors = myNavigationSuiteItemColors
-                )
-            }
+            AppDestinations.entries
+                .filter { it != AppDestinations.DECKCREATION && it != AppDestinations.ADDCARDS }
+                .forEach { dest ->
+                    val route = dest.name
+                    val selected = currentRoute == route
+                    item(
+                        icon = {
+                            Icon(
+                                painterResource(dest.icon),
+                                contentDescription = stringResource(dest.labelRes)
+                            )
+                        },
+                        label = { Text(stringResource(dest.labelRes)) },
+                        selected = selected,
+                        onClick = {
+                            if (!selected) {
+                                navController.navigate(route) {
+                                    popUpTo(navController.graph.startDestinationId) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            }
+                        },
+                        colors = myNavigationSuiteItemColors
+                    )
+                }
         }
     ) {
         Scaffold(
@@ -90,27 +109,52 @@ fun MtgCollectionManagerApp() {
                 .fillMaxSize()
         ) { innerPadding ->
             Box(Modifier.padding(innerPadding).fillMaxSize()) {
-                when(currentDestination){
-                    AppDestinations.COLLECTION -> {
+                NavHost(
+                    navController = navController,
+                    startDestination = AppDestinations.COLLECTION.name,
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    composable(AppDestinations.COLLECTION.name) {
                         CollectionScreen(
                             onAddDeckClick = {
-                                // Navigate to deck creation if needed
+                                navController.navigate(AppDestinations.DECKCREATION.name)
+                            },
+                            onAddCardsClick = {
+                                navController.navigate(AppDestinations.ADDCARDS.name)
                             }
                         )
                     }
-                    AppDestinations.DECKS -> {
+                    composable(AppDestinations.DECKS.name) {
                         Greeting(
                             name = "Decks"
                         )
                     }
-                    AppDestinations.SCAN -> {
+                    composable(AppDestinations.SCAN.name) {
                         Greeting(
                             name = "Scan"
                         )
                     }
-                    AppDestinations.WISHLIST -> {
+                    composable(AppDestinations.WISHLIST.name) {
                         Greeting(
                             name = "Wishlist"
+                        )
+                    }
+                    composable(AppDestinations.DECKCREATION.name) {
+                        DeckCreationScreen(
+                            navigateBack = {
+                                navController.popBackStack()
+                            }
+                        )
+                    }
+                    composable(AppDestinations.ADDCARDS.name) {
+                        AddCardsRoute(
+                            onBackClick = {
+                                navController.popBackStack()
+                            },
+                            onScanClick = {},
+                            onAddCollectionClick = {
+                                navController.popBackStack()
+                            }
                         )
                     }
                 }

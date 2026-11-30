@@ -9,11 +9,13 @@ class AppDestinationsTest {
     @Test
     fun testAppDestinationsCountAndValues() {
         val destinations = AppDestinations.entries
-        assertEquals(4, destinations.size)
+        assertEquals(6, destinations.size)
         assertEquals(AppDestinations.COLLECTION, destinations[0])
         assertEquals(AppDestinations.DECKS, destinations[1])
         assertEquals(AppDestinations.SCAN, destinations[2])
         assertEquals(AppDestinations.WISHLIST, destinations[3])
+        assertEquals(AppDestinations.DECKCREATION, destinations[4])
+        assertEquals(AppDestinations.ADDCARDS, destinations[5])
     }
 
     @Test
@@ -22,6 +24,8 @@ class AppDestinationsTest {
         assertEquals(R.string.nav_decks, AppDestinations.DECKS.labelRes)
         assertEquals(R.string.nav_scan, AppDestinations.SCAN.labelRes)
         assertEquals(R.string.nav_wishlist, AppDestinations.WISHLIST.labelRes)
+        assertEquals(R.string.app_name, AppDestinations.DECKCREATION.labelRes)
+        assertEquals(R.string.add_cards_title, AppDestinations.ADDCARDS.labelRes)
     }
 
     @Test
@@ -30,6 +34,8 @@ class AppDestinationsTest {
         assertNotNull(AppDestinations.DECKS.icon)
         assertNotNull(AppDestinations.SCAN.icon)
         assertNotNull(AppDestinations.WISHLIST.icon)
+        assertNotNull(AppDestinations.DECKCREATION.icon)
+        assertNotNull(AppDestinations.ADDCARDS.icon)
     }
 
     @Test
@@ -45,5 +51,11 @@ class AppDestinationsTest {
 
         currentDestination = AppDestinations.WISHLIST
         assertEquals(AppDestinations.WISHLIST, currentDestination)
+
+        currentDestination = AppDestinations.DECKCREATION
+        assertEquals(AppDestinations.DECKCREATION, currentDestination)
+
+        currentDestination = AppDestinations.ADDCARDS
+        assertEquals(AppDestinations.ADDCARDS, currentDestination)
     }
 }

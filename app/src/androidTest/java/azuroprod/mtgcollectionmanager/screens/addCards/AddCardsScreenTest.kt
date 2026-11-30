@@ -1,0 +1,159 @@
+package azuroprod.mtgcollectionmanager.screens.addCards
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import azuroprod.mtgcollectionmanager.ui.theme.MtgCollectionManagerTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class AddCardsScreenTest {
+
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    @Test
+    fun testAddCardsScreenDisplaysContent() {
+        composeTestRule.setContent {
+            MtgCollectionManagerTheme(darkTheme = true) {
+                AddCardsScreen(
+                    uiState = AddCardsUiState(),
+                    onBackClick = {},
+                    onScanClick = {},
+                    onAddCollectionClick = {},
+                    onSearchQueryChange = {},
+                    onQuantityChanged = { _, _ -> },
+                    onClearSelection = {}
+                )
+            }
+        }
+
+        // Verify headers are displayed
+        composeTestRule.onNodeWithText("Add cards").assertExists()
+        composeTestRule.onNodeWithText("Find cards to grow your collection.").assertExists()
+        composeTestRule.onNodeWithText("Recently viewed").assertExists()
+
+        // Verify default recently viewed cards are rendered
+        composeTestRule.onNodeWithText("Atraxa, Praetors’ Voice").assertExists()
+        composeTestRule.onNodeWithText("Sol Ring").assertExists()
+    }
+
+    @Test
+    fun testQuantityIncrementAndClear() {
+        var cleared = false
+        var currentState by mutableStateOf(AddCardsUiState())
+
+        composeTestRule.setContent {
+            MtgCollectionManagerTheme(darkTheme = true) {
+                AddCardsScreen(
+                    uiState = currentState,
+                    onBackClick = {},
+                    onScanClick = {},
+                    onAddCollectionClick = {},
+                    onSearchQueryChange = {},
+                    onQuantityChanged = { id, qty ->
+                        currentState = currentState.copy(
+                            cardItems = currentState.cardItems.map { if (it.id == id) it.copy(initialQuantity = qty) else it }
+                        )
+                    },
+                    onClearSelection = {
+                        cleared = true
+                        currentState = AddCardsUiState(
+                            cardItems = currentState.cardItems.map { it.copy(initialQuantity = 0) }
+                        )
+                    }
+                )
+            }
+        }
+
+        // Initially 3 cards selected (Atraxa: 1, Sol Ring: 2)
+        composeTestRule.onNodeWithText("3 cards selected").assertExists()
+
+        // Click "Clear"
+        composeTestRule.onNodeWithText("Clear").performClick()
+
+        // Verify selected count is 0
+        composeTestRule.onNodeWithText("0 cards selected").assertExists()
+        assertTrue(cleared)
+    }
+
+    @Test
+    fun testAddCardsScreenPreview() {
+        var backClicked = false
+        composeTestRule.setContent {
+            MtgCollectionManagerTheme(darkTheme = true) {
+                AddCardsScreen(
+                    uiState = AddCardsUiState(),
+                    onBackClick = { backClicked = true },
+                    onScanClick = {},
+                    onAddCollectionClick = {},
+                    onSearchQueryChange = {},
+                    onQuantityChanged = { _, _ -> },
+                    onClearSelection = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithContentDescription("Back").performClick()
+        assertTrue(backClicked)
+    }
+
+    @Test
+    fun testSearchQueryCallback() {
+        var capturedQuery = ""
+        composeTestRule.setContent {
+            MtgCollectionManagerTheme(darkTheme = true) {
+                AddCardsScreen(
+                    uiState = AddCardsUiState(),
+                    onBackClick = {},
+                    onScanClick = {},
+                    onAddCollectionClick = {},
+                    onSearchQueryChange = { capturedQuery = it },
+                    onQuantityChanged = { _, _ -> },
+                    onClearSelection = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Search card name…").performTextInput("Lightning Bolt")
+        assertEquals("Lightning Bolt", capturedQuery)
+    }
+
+    @Test
+    fun testAddCollectionButtonClick() {
+        var addedList: List<AddCardItem>? = null
+        val customState = AddCardsUiState(
+            cardItems = listOf(
+                AddCardItem("1", "Atraxa, Praetors’ Voice", "C16", "$33.00", "", 2)
+            )
+        )
+        composeTestRule.setContent {
+            MtgCollectionManagerTheme(darkTheme = true) {
+                AddCardsScreen(
+                    uiState = customState,
+                    onBackClick = {},
+                    onScanClick = {},
+                    onAddCollectionClick = { addedList = it },
+                    onSearchQueryChange = {},
+                    onQuantityChanged = { _, _ -> },
+                    onClearSelection = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Add 2 cards to collection").performClick()
+        assertTrue(addedList != null)
+        assertEquals(1, addedList?.size)
+        assertEquals("Atraxa, Praetors’ Voice", addedList?.first()?.name)
+    }
+}
