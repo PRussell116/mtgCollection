@@ -11,6 +11,24 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+data class AddCardItem(
+    val id: String,
+    val name: String,
+    val setInfo: String,
+    val price: String,
+    val img: String,
+    val initialQuantity: Int = 0,
+)
+
+data class AddCardsUiState(
+    val searchQuery: String = "",
+    val searchResults: List<AddCardItem> = emptyList(),
+    val cardItems: List<AddCardItem> = emptyList()
+) {
+    val selectedCount: Int
+        get() = cardItems.sumOf { it.initialQuantity }
+}
+
 @HiltViewModel
 class AddCardsViewModel @Inject constructor(
     private val cardRepository: CardRepository
@@ -29,26 +47,55 @@ class AddCardsViewModel @Inject constructor(
                         AddCardItem(
                             id = card.id,
                             name = card.name,
-                            setInfo = "TODO", //TODO set info
+                            setInfo = "Scryfall",
                             price = card.prices?.usd?.let { "$$it" } ?: "$0.00",
-                            img = card.imageUris?.artCrop?:"",
+                            img = card.imageUris?.artCrop ?: "",
                             initialQuantity = 0
                         )
                     }
-                    if (results.isNotEmpty()) {
-                        _uiState.update { it.copy(cardItems = results) }
-                    }
+                    _uiState.update { it.copy(searchResults = results) }
                 } catch (e: Exception) {
                     // Handle search error if needed
                 }
+            } else {
+                _uiState.update { it.copy(searchResults = emptyList()) }
             }
+        }
+    }
+
+    fun addOrUpdateCard(cardId: String, quantity: Int) {
+        _uiState.update { state ->
+            val cardToAdd = state.searchResults.find { it.id == cardId }
+                ?: state.cardItems.find { it.id == cardId }
+                ?: return@update state
+
+            val newQty = quantity.coerceAtLeast(1)
+            val existingIndex = state.cardItems.indexOfFirst { it.id == cardId }
+
+            val updatedList = if (existingIndex >= 0) {
+                // Already in list: update quantity in-place (do NOT change position)
+                state.cardItems.mapIndexed { index, item ->
+                    if (index == existingIndex) item.copy(initialQuantity = newQty) else item
+                }
+            } else {
+                // Newly added from search results: prepend to top (most recently added first)
+                listOf(cardToAdd.copy(initialQuantity = newQty)) + state.cardItems
+            }
+            state.copy(cardItems = updatedList)
         }
     }
 
     fun updateQuantity(cardId: String, newQuantity: Int) {
         _uiState.update { state ->
+            val qty = newQuantity.coerceAtLeast(0)
+            if (qty == 0) {
+                val filtered = state.cardItems.filter { it.id != cardId }
+                return@update state.copy(cardItems = filtered)
+            }
+
+            // Update in-place (do NOT change position)
             val updated = state.cardItems.map { item ->
-                if (item.id == cardId) item.copy(initialQuantity = newQuantity.coerceAtLeast(0)) else item
+                if (item.id == cardId) item.copy(initialQuantity = qty) else item
             }
             state.copy(cardItems = updated)
         }
@@ -56,29 +103,7 @@ class AddCardsViewModel @Inject constructor(
 
     fun clearSelection() {
         _uiState.update { state ->
-            val cleared = state.cardItems.map { it.copy(initialQuantity = 0) }
-            state.copy(cardItems = cleared)
+            state.copy(cardItems = emptyList())
         }
     }
-}
-data class AddCardItem(
-    val id: String,
-    val name: String,
-    val setInfo: String,
-    val price: String,
-    val img: String,
-    val initialQuantity: Int = 0,
-)
-
-data class AddCardsUiState(
-    val searchQuery: String = "",
-    val cardItems: List<AddCardItem> = listOf(
-        AddCardItem("1", "Atraxa, Praetors’ Voice", "C16 · #28 · Mythic", "$33.00", "",1,),
-        AddCardItem("2", "Sol Ring", "C16 · Uncommon", "$1.42", "",2),
-        AddCardItem("3", "Rhystic Study", "PCY · Common", "$38.50", "",0),
-        AddCardItem("4", "Arcane Signet", "ELD · Common", "$0.68","", 0)
-    )
-) {
-    val selectedCount: Int
-        get() = cardItems.sumOf { it.initialQuantity }
 }

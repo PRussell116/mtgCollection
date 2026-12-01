@@ -33,6 +33,7 @@ class AddCardsScreenTest {
                     onAddCollectionClick = {},
                     onSearchQueryChange = {},
                     onQuantityChanged = { _, _ -> },
+                    onAddCardFromSearch = { _, _ -> },
                     onClearSelection = {}
                 )
             }
@@ -42,16 +43,12 @@ class AddCardsScreenTest {
         composeTestRule.onNodeWithText("Add cards").assertExists()
         composeTestRule.onNodeWithText("Find cards to grow your collection.").assertExists()
         composeTestRule.onNodeWithText("Recently viewed").assertExists()
-
-        // Verify default recently viewed cards are rendered
-        composeTestRule.onNodeWithText("Atraxa, Praetors’ Voice").assertExists()
-        composeTestRule.onNodeWithText("Sol Ring").assertExists()
     }
 
     @Test
     fun testQuantityIncrementAndClear() {
         var cleared = false
-        var currentState by mutableStateOf(AddCardsUiState())
+        var currentState by mutableStateOf(AddCardsUiState(cardItems = listOf(AddCardItem("1", "Sol Ring", "C16", "$1.42", "", 2))))
 
         composeTestRule.setContent {
             MtgCollectionManagerTheme(darkTheme = true) {
@@ -66,6 +63,7 @@ class AddCardsScreenTest {
                             cardItems = currentState.cardItems.map { if (it.id == id) it.copy(initialQuantity = qty) else it }
                         )
                     },
+                    onAddCardFromSearch = { _, _ -> },
                     onClearSelection = {
                         cleared = true
                         currentState = AddCardsUiState(
@@ -76,8 +74,8 @@ class AddCardsScreenTest {
             }
         }
 
-        // Initially 3 cards selected (Atraxa: 1, Sol Ring: 2)
-        composeTestRule.onNodeWithText("3 cards selected").assertExists()
+        // Initially 2 cards selected
+        composeTestRule.onNodeWithText("2 cards selected").assertExists()
 
         // Click "Clear"
         composeTestRule.onNodeWithText("Clear").performClick()
@@ -99,6 +97,7 @@ class AddCardsScreenTest {
                     onAddCollectionClick = {},
                     onSearchQueryChange = {},
                     onQuantityChanged = { _, _ -> },
+                    onAddCardFromSearch = { _, _ -> },
                     onClearSelection = {}
                 )
             }
@@ -120,6 +119,7 @@ class AddCardsScreenTest {
                     onAddCollectionClick = {},
                     onSearchQueryChange = { capturedQuery = it },
                     onQuantityChanged = { _, _ -> },
+                    onAddCardFromSearch = { _, _ -> },
                     onClearSelection = {}
                 )
             }
@@ -146,6 +146,7 @@ class AddCardsScreenTest {
                     onAddCollectionClick = { addedList = it },
                     onSearchQueryChange = {},
                     onQuantityChanged = { _, _ -> },
+                    onAddCardFromSearch = { _, _ -> },
                     onClearSelection = {}
                 )
             }

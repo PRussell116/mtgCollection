@@ -3,7 +3,7 @@ package azuroprod.mtgcollectionmanager
 import androidx.annotation.StringRes
 
 enum class AppDestinations(
-    @StringRes val labelRes: Int
+    @param:StringRes val labelRes: Int
 ) {
     COLLECTION(R.string.nav_collection),
     DECKS(R.string.nav_decks),

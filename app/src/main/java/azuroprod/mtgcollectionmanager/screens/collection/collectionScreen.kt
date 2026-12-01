@@ -66,6 +66,7 @@ fun CollectionScreen(
                 Column {
                     var searchQuery by remember { mutableStateOf("") }
                     SearchBar(
+                        results = emptyList(),
                         query = searchQuery,
                         onQueryChange = {
                             searchQuery = it

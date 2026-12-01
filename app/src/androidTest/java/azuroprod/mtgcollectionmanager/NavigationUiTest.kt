@@ -1,6 +1,9 @@
 package azuroprod.mtgcollectionmanager
 
+import androidx.compose.ui.test.filterToOne
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -17,9 +20,6 @@ class NavigationUiTest {
 
     @Test
     fun testNavigationClicks() {
-        // Initially on Collection destination
-        composeTestRule.onNodeWithText("Collection").assertExists()
-
         // Click on Decks
         composeTestRule.onNodeWithText("Decks").performClick()
         composeTestRule.onNodeWithText("Hello Decks!").assertExists()
@@ -32,15 +32,15 @@ class NavigationUiTest {
         composeTestRule.onNodeWithText("Wishlist").performClick()
         composeTestRule.onNodeWithText("Hello Wishlist!").assertExists()
 
-        // Click back to Collection
-        composeTestRule.onNodeWithText("Collection").performClick()
+        // Click back to Collection via bottom nav (filter by click action to disambiguate from headers)
+        composeTestRule.onAllNodesWithText("Collection").filterToOne(hasClickAction()).performClick()
         composeTestRule.onNodeWithText("Your collection").assertExists()
     }
 
     @Test
     fun testAddCardsManualNavigation() {
         // Ensure we are on Collection destination
-        composeTestRule.onNodeWithText("Collection").performClick()
+        composeTestRule.onAllNodesWithText("Collection").filterToOne(hasClickAction()).performClick()
         composeTestRule.onNodeWithText("Your collection").assertExists()
 
         // Click on "Add cards manually" button

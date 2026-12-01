@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -34,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,6 +60,7 @@ import azuroprod.mtgcollectionmanager.ui.theme.forestBackground
 import azuroprod.mtgcollectionmanager.ui.theme.mutedText
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import kotlinx.coroutines.launch
 
 @Composable
 fun AddCardsRoute(
@@ -76,6 +79,7 @@ fun AddCardsRoute(
         onAddCollectionClick = onAddCollectionClick,
         onSearchQueryChange = { viewModel.onSearchQueryChanged(it) },
         onQuantityChanged = { id, qty -> viewModel.updateQuantity(id, qty) },
+        onAddCardFromSearch = { id, qty -> viewModel.addOrUpdateCard(id, qty) },
         onClearSelection = { viewModel.clearSelection() },
         modifier = modifier
     )
@@ -89,9 +93,13 @@ fun AddCardsScreen(
     onAddCollectionClick: (List<AddCardItem>) -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onQuantityChanged: (String, Int) -> Unit,
+    onAddCardFromSearch: (String, Int) -> Unit,
     onClearSelection: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val recentlyViewedScrollState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+
     Surface(
         modifier = modifier.fillMaxSize(),
         color = forestBackground
@@ -141,14 +149,22 @@ fun AddCardsScreen(
                 style = MaterialTheme.typography.bodyMedium
             )
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(10.dp))
 
-            // Search Bar
+            // Search Bar with search suggestions dropdown/results
             SearchBar(
                 query = uiState.searchQuery,
+                results = uiState.searchResults,
                 onQueryChange = onSearchQueryChange,
                 placeholder = stringResource(R.string.search_card_name),
-                modifier = Modifier.heightIn(max = 156.dp)
+                onAddClick = { id, quantity ->
+                    scope.launch {
+                        onAddCardFromSearch(id,quantity)
+
+                        recentlyViewedScrollState.animateScrollToItem(0)
+
+                    }
+                }
             )
 
             Spacer(Modifier.height(12.dp))
@@ -206,19 +222,24 @@ fun AddCardsScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            // Recently Viewed Cards List
+            // Selected/Added Cards List (replaces static recently viewed with cards added from search)
             LazyColumn(
+                state = recentlyViewedScrollState,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
             ) {
-                items(uiState.cardItems) { item ->
+                items(
+                    items = uiState.cardItems,
+                    key = { it.id }
+                ) { item ->
                     CardItemRow(
                         item = item,
                         onQuantityChanged = { newQty ->
                             onQuantityChanged(item.id, newQty)
-                        }
+                        },
+                        modifier = Modifier.animateItem()
                     )
                 }
             }
@@ -307,14 +328,15 @@ fun AddCardsScreen(
 @Composable
 fun CardItemRow(
     item: AddCardItem,
-    onQuantityChanged: (Int) -> Unit
+    onQuantityChanged: (Int) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val ctx = LocalContext.current
     Card(
         colors = CardDefaults.cardColors(containerColor = cardBackground),
         shape = RoundedCornerShape(16.dp),
         border = androidx.compose.foundation.BorderStroke(1.dp, fernBorder),
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
@@ -338,14 +360,20 @@ fun CardItemRow(
                 ) {
                     if (item.img.isNotBlank()) {
                         AsyncImage(
-                            contentScale = ContentScale.FillHeight,
+                            contentScale = ContentScale.Inside,
                             model = ImageRequest.Builder(ctx)
                                 .data(item.img)
                                 .addHeader("Accept", "application/json")
                                 .addHeader("User-Agent", "MtgCollectionManager/1.0 (Android App)")
                                 .build(),
+                            contentDescription = null
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(id = R.drawable.deck_icon),
                             contentDescription = null,
-                            modifier = Modifier.size(56.dp)
+                            tint = buttonGreen,
+                            modifier = Modifier.size(28.dp)
                         )
                     }
                 }
@@ -458,6 +486,7 @@ private fun AddCardsScreenPreview() {
             onAddCollectionClick = {},
             onSearchQueryChange = {},
             onQuantityChanged = { _, _ -> },
+            onAddCardFromSearch = { _, _ -> },
             onClearSelection = {}
         )
     }

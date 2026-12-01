@@ -45,39 +45,14 @@ class AddCardsViewModelTest {
     }
 
     @Test
-    fun initialState_hasDefaultCardItems() {
+    fun initialState_hasEmptyCardItems() {
         val state = viewModel.uiState.value
-        assertEquals(4, state.cardItems.size)
-        assertEquals(3, state.selectedCount) // Atraxa (1) + Sol Ring (2)
-    }
-
-    @Test
-    fun updateQuantity_updatesItemAndSelectedCount() {
-        viewModel.updateQuantity("3", 5) // Rhystic Study quantity set to 5
-        val state = viewModel.uiState.value
-        val item = state.cardItems.find { it.id == "3" }
-        assertEquals(5, item?.initialQuantity)
-        assertEquals(8, state.selectedCount) // 1 + 2 + 5 = 8
-    }
-
-    @Test
-    fun clearSelection_resetsAllQuantitiesToZero() {
-        viewModel.clearSelection()
-        val state = viewModel.uiState.value
+        assertEquals(0, state.cardItems.size)
         assertEquals(0, state.selectedCount)
-        state.cardItems.forEach {
-            assertEquals(0, it.initialQuantity)
-        }
     }
 
     @Test
-    fun searchQuery_updatesSearchQueryInState() = runTest(testDispatcher) {
-        viewModel.onSearchQueryChanged("Atraxa")
-        assertEquals("Atraxa", viewModel.uiState.value.searchQuery)
-    }
-
-    @Test
-    fun searchCards_updatesCardItemsFromRepository() = runTest(testDispatcher) {
+    fun addOrUpdateCard_addsCardAndUpdatesSelectedCount() {
         val mockCards = listOf(
             Card(
                 id = "card-123",
@@ -91,18 +66,61 @@ class AddCardsViewModelTest {
             )
         )
         fakeRepo.searchResponse = ScryfallSearchResponse(
-            objectType = "list",
-            totalCards = 1,
-            hasMore = false,
-            data = mockCards
+            objectType = "list", totalCards = 1, hasMore = false, data = mockCards
+        )
+
+        runTest(testDispatcher) {
+            viewModel.onSearchQueryChanged("Black Lotus")
+            advanceUntilIdle()
+        }
+
+        viewModel.addOrUpdateCard("card-123", 2)
+
+        val state = viewModel.uiState.value
+        assertEquals(1, state.cardItems.size)
+        assertEquals("Black Lotus", state.cardItems.first().name)
+        assertEquals(2, state.cardItems.first().initialQuantity)
+        assertEquals(2, state.selectedCount)
+    }
+
+    @Test
+    fun clearSelection_resetsAllQuantitiesToZero() {
+        viewModel.clearSelection()
+        val state = viewModel.uiState.value
+        assertEquals(0, state.selectedCount)
+        assertEquals(0, state.cardItems.size)
+    }
+
+    @Test
+    fun searchQuery_updatesSearchQueryInState() = runTest(testDispatcher) {
+        viewModel.onSearchQueryChanged("Atraxa")
+        assertEquals("Atraxa", viewModel.uiState.value.searchQuery)
+    }
+
+    @Test
+    fun searchCards_updatesSearchResultsFromRepository() = runTest(testDispatcher) {
+        val mockCards = listOf(
+            Card(
+                id = "card-123",
+                name = "Black Lotus",
+                imageUris = ImageUris(
+                    small = null, normal = null, large = null, png = null, artCrop = "https://example.com/lotus.jpg", borderCrop = null
+                ),
+                prices = Prices(
+                    usd = "5000.00", usdFoil = null, eur = null, tix = null
+                )
+            )
+        )
+        fakeRepo.searchResponse = ScryfallSearchResponse(
+            objectType = "list", totalCards = 1, hasMore = false, data = mockCards
         )
 
         viewModel.onSearchQueryChanged("Black Lotus")
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
-        assertEquals("Black Lotus", state.cardItems.first().name)
-        assertEquals("$5000.00", state.cardItems.first().price)
-        assertEquals("https://example.com/lotus.jpg", state.cardItems.first().img)
+        assertEquals("Black Lotus", state.searchResults.first().name)
+        assertEquals("$5000.00", state.searchResults.first().price)
+        assertEquals("https://example.com/lotus.jpg", state.searchResults.first().img)
     }
 }
