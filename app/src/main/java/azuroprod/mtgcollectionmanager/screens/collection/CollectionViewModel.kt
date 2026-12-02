@@ -1,11 +1,11 @@
 package azuroprod.mtgcollectionmanager.screens.collection
 
-import azuroprod.mtgcollectionmanager.database.Deck
-import azuroprod.mtgcollectionmanager.network.Card
-import azuroprod.mtgcollectionmanager.repositories.cardRepository.CardRepository
-import azuroprod.mtgcollectionmanager.repositories.deckRepository.DeckRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import azuroprod.mtgcollectionmanager.database.Deck
+import azuroprod.mtgcollectionmanager.repositories.cardRepository.CardRepository
+import azuroprod.mtgcollectionmanager.repositories.collectionRepository.CollectionRepository
+import azuroprod.mtgcollectionmanager.repositories.deckRepository.DeckRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,28 +18,18 @@ import javax.inject.Inject
 @HiltViewModel
 class CollectionViewModel @Inject constructor(
     private val cardRepository: CardRepository,
-    private val deckRepository: DeckRepository
+    private val deckRepository: DeckRepository,
+    private val collectionRepository: CollectionRepository
 ) : ViewModel() {
     private val _collectionUiState = MutableStateFlow(
         CollectionUiState(
-            cards = emptyList(),
-            decks = emptyList()
+            decks = emptyList(),
+            cardCount = 0,
+            totalCardsValue = 0.0
         )
     )
-    val CollectionUiState: StateFlow<CollectionUiState> = _collectionUiState.asStateFlow()
-    fun search(query: String){
-        viewModelScope.launch {
-            if (query.isNotBlank()){
-                val res = cardRepository.searchCards(query)
-                //Log.d(TAG, "search: cards ${res.data} ")
-                _collectionUiState.update { currentState ->
-                    currentState.copy(
-                        cards = res.data
-                    )
-                }
-            }
-        }
-    }
+    val collectionUiState: StateFlow<CollectionUiState> = _collectionUiState.asStateFlow()
+
 
     init {
         viewModelScope.launch {
@@ -60,6 +50,19 @@ class CollectionViewModel @Inject constructor(
             }
         }
 
+        viewModelScope.launch {
+            collectionRepository.cardsInCollection.collectLatest {
+                val totalVal = collectionRepository.getTotalValueOfCardsUSD()
+                val cardCount = collectionRepository.getNumberOfCards()
+                _collectionUiState.update { currentState ->
+                    currentState.copy(
+                        cardCount = cardCount,
+                        totalCardsValue = totalVal
+                    )
+                }
+            }
+        }
+
     }
     companion object {
         private const val TAG = "CollectionViewModel"
@@ -68,5 +71,6 @@ class CollectionViewModel @Inject constructor(
 
 data class CollectionUiState(
     val decks: List<Deck>,
-    val cards: List<Card>
+    val cardCount: Int,
+    val totalCardsValue: Double
 )

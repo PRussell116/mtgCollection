@@ -54,6 +54,8 @@ fun CollectionWithNoDecks(
     onScanClick: () -> Unit,
     onImportCSVClick: () -> Unit,
     onAddCardsClick: () -> Unit,
+    totalCardCount: Int,
+    totalCollectionValue: Double,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -125,7 +127,7 @@ fun CollectionWithNoDecks(
                 ) {
                     Column {
                         Text(
-                            text = "0",
+                            text = "$totalCardCount",
                             color = Color.White,
                             fontSize = 28.sp,
                             fontWeight = FontWeight.Bold
@@ -147,7 +149,7 @@ fun CollectionWithNoDecks(
 
                     Column {
                         Text(
-                            text = "$0.00",
+                            text = "$totalCollectionValue",
                             color = Color.White,
                             fontSize = 28.sp,
                             fontWeight = FontWeight.Bold
@@ -297,7 +299,9 @@ private fun NoDeckPrev() {
             onCreateClick = {},
             onScanClick = {},
             onImportCSVClick = {},
-            onAddCardsClick = {}
+            onAddCardsClick = {},
+            totalCardCount = 0,
+            totalCollectionValue = 0.0
         )
     }
 }

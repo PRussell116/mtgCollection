@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import azuroprod.mtgcollectionmanager.database.CollectionCard
 import azuroprod.mtgcollectionmanager.ui.theme.MtgCollectionManagerTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -48,7 +49,7 @@ class AddCardsScreenTest {
     @Test
     fun testQuantityIncrementAndClear() {
         var cleared = false
-        var currentState by mutableStateOf(AddCardsUiState(cardItems = listOf(AddCardItem("1", "Sol Ring", "C16", "$1.42", "", 2))))
+        var currentState by mutableStateOf(AddCardsUiState(cardItems = listOf(CollectionCard(name = "Sol Ring", count = 2, img = "", priceWhenAddedUSD = 1.42))))
 
         composeTestRule.setContent {
             MtgCollectionManagerTheme(darkTheme = true) {
@@ -58,16 +59,16 @@ class AddCardsScreenTest {
                     onScanClick = {},
                     onAddCollectionClick = {},
                     onSearchQueryChange = {},
-                    onQuantityChanged = { id, qty ->
+                    onQuantityChanged = { name, qty ->
                         currentState = currentState.copy(
-                            cardItems = currentState.cardItems.map { if (it.id == id) it.copy(initialQuantity = qty) else it }
+                            cardItems = currentState.cardItems.map { if (it.name == name) it.copy(count = qty) else it }
                         )
                     },
                     onAddCardFromSearch = { _, _ -> },
                     onClearSelection = {
                         cleared = true
                         currentState = AddCardsUiState(
-                            cardItems = currentState.cardItems.map { it.copy(initialQuantity = 0) }
+                            cardItems = currentState.cardItems.map { it.copy(count = 0) }
                         )
                     }
                 )
@@ -131,10 +132,10 @@ class AddCardsScreenTest {
 
     @Test
     fun testAddCollectionButtonClick() {
-        var addedList: List<AddCardItem>? = null
+        var addedList: List<CollectionCard>? = null
         val customState = AddCardsUiState(
             cardItems = listOf(
-                AddCardItem("1", "Atraxa, Praetors’ Voice", "C16", "$33.00", "", 2)
+                CollectionCard(name = "Atraxa, Praetors’ Voice", count = 2, img = "", priceWhenAddedUSD = 33.00)
             )
         )
         composeTestRule.setContent {

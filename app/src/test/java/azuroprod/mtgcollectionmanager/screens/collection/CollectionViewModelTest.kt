@@ -1,9 +1,9 @@
 package azuroprod.mtgcollectionmanager.screens.collection
 
+import azuroprod.mtgcollectionmanager.database.CollectionCard
 import azuroprod.mtgcollectionmanager.database.Deck
-import azuroprod.mtgcollectionmanager.network.Card
-import azuroprod.mtgcollectionmanager.network.ScryfallSearchResponse
 import azuroprod.mtgcollectionmanager.repositories.cardRepository.CardRepository
+import azuroprod.mtgcollectionmanager.repositories.collectionRepository.CollectionRepository
 import azuroprod.mtgcollectionmanager.repositories.deckRepository.DeckRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,6 +27,7 @@ class CollectionViewModelTest {
 
     private lateinit var fakeCardRepository: FakeCardRepository
     private lateinit var fakeDeckRepository: FakeDeckRepository
+    private lateinit var fakeCollectionRepository: FakeCollectionRepository
     private lateinit var viewModel: CollectionViewModel
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -35,6 +36,7 @@ class CollectionViewModelTest {
         Dispatchers.setMain(testDispatcher)
         fakeCardRepository = FakeCardRepository()
         fakeDeckRepository = FakeDeckRepository()
+        fakeCollectionRepository = FakeCollectionRepository()
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -52,51 +54,52 @@ class CollectionViewModelTest {
         )
         fakeDeckRepository.setDecks(testDecks)
 
-        viewModel = CollectionViewModel(fakeCardRepository, fakeDeckRepository)
+        viewModel = CollectionViewModel(fakeCardRepository, fakeDeckRepository, fakeCollectionRepository)
         advanceUntilIdle()
 
-        assertEquals(testDecks, viewModel.CollectionUiState.value.decks)
+        assertEquals(testDecks, viewModel.collectionUiState.value.decks)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun search_withValidQuery_updatesCardsInUiState() = runTest(testDispatcher) {
-        val mockCards = listOf(
-            Card(id = "1", name = "Black Lotus", imageUris = null, prices = null),
-            Card(id = "2", name = "Sol Ring", imageUris = null, prices = null)
+    fun collectionData_loadsCardCountAndTotalValueFromRepository() = runTest(testDispatcher) {
+        val testCards = listOf(
+            CollectionCard(id = 1, name = "Atraxa", count = 2, img = null, priceWhenAddedUSD = 30.0),
+            CollectionCard(id = 2, name = "Sol Ring", count = 4, img = null, priceWhenAddedUSD = 1.5)
         )
-        fakeCardRepository.searchResult = ScryfallSearchResponse(
-            objectType = "list",
-            totalCards = 2,
-            hasMore = false,
-            data = mockCards
-        )
+        fakeCollectionRepository.setCards(testCards)
 
-        viewModel = CollectionViewModel(fakeCardRepository, fakeDeckRepository)
+        viewModel = CollectionViewModel(fakeCardRepository, fakeDeckRepository, fakeCollectionRepository)
         advanceUntilIdle()
 
-        viewModel.search("Lotus")
-        advanceUntilIdle()
-
-        assertEquals(mockCards, viewModel.CollectionUiState.value.cards)
+        assertEquals(6, viewModel.collectionUiState.value.cardCount) // 2 + 4 = 6
+        assertEquals(66.0, viewModel.collectionUiState.value.totalCardsValue, 0.01) // (30*2) + (1.5*4) = 66
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun search_withBlankQuery_doesNotChangeCards() = runTest(testDispatcher) {
-        viewModel = CollectionViewModel(fakeCardRepository, fakeDeckRepository)
+    fun addingCardToRepository_updatesCollectionUiStateDynamically() = runTest(testDispatcher) {
+        viewModel = CollectionViewModel(fakeCardRepository, fakeDeckRepository, fakeCollectionRepository)
         advanceUntilIdle()
 
-        viewModel.search("   ")
+        // Initially 0
+        assertEquals(0, viewModel.collectionUiState.value.cardCount)
+        assertEquals(0.0, viewModel.collectionUiState.value.totalCardsValue, 0.01)
+
+        // Add a card dynamically
+        fakeCollectionRepository.addCard(
+            CollectionCard(id = 1, name = "Black Lotus", count = 1, img = null, priceWhenAddedUSD = 5000.0)
+        )
         advanceUntilIdle()
 
-        assertEquals(emptyList<Card>(), viewModel.CollectionUiState.value.cards)
+        assertEquals(1, viewModel.collectionUiState.value.cardCount)
+        assertEquals(5000.0, viewModel.collectionUiState.value.totalCardsValue, 0.01)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun deckCountChange_triggersDecksReload() = runTest(testDispatcher) {
-        viewModel = CollectionViewModel(fakeCardRepository, fakeDeckRepository)
+        viewModel = CollectionViewModel(fakeCardRepository, fakeDeckRepository, fakeCollectionRepository)
         advanceUntilIdle()
 
         val newDecks = listOf(
@@ -106,37 +109,14 @@ class CollectionViewModelTest {
         fakeDeckRepository.emitDeckCount(1)
         advanceUntilIdle()
 
-        assertEquals(newDecks, viewModel.CollectionUiState.value.decks)
-    }
-
-    @Test
-    fun emptyPageLayoutUsedWhenNoStoredDecks() = runTest(testDispatcher) {
-//        fakeDeckRepository.setDecks(emptyList())
-//        viewModel = CollectionViewModel(fakeCardRepository, fakeDeckRepository)
-//        advanceUntilIdle()
-
-      //  assertEquals(0, viewModel.uiState.value.decks.size)
-        assertEquals(0,0)
+        assertEquals(newDecks, viewModel.collectionUiState.value.decks)
     }
 }
 
 class FakeCardRepository : CardRepository {
-    var searchResult = ScryfallSearchResponse(
-        objectType = "list",
-        totalCards = 0,
-        hasMore = false,
-        data = emptyList()
-    )
-
     override fun getCards(ids: List<Int>) {}
-
-    override suspend fun searchCards(query: String): ScryfallSearchResponse {
-        return searchResult
-    }
-
-    override suspend fun autoComplete(query: String): ScryfallSearchResponse {
-        return searchResult
-    }
+    override suspend fun searchCards(query: String) = azuroprod.mtgcollectionmanager.network.ScryfallSearchResponse("list", 0, false, emptyList())
+    override suspend fun autoComplete(query: String) = azuroprod.mtgcollectionmanager.network.ScryfallSearchResponse("list", 0, false, emptyList())
 }
 
 class FakeDeckRepository : DeckRepository {
@@ -167,4 +147,32 @@ class FakeDeckRepository : DeckRepository {
     override suspend fun getNumberOfDecks(): Int {
         return _decks.size
     }
+}
+
+class FakeCollectionRepository : CollectionRepository {
+    private val cards = mutableListOf<CollectionCard>()
+    private val _cardsInCollection = MutableStateFlow<List<CollectionCard>>(emptyList())
+    override val cardsInCollection: StateFlow<List<CollectionCard>> = _cardsInCollection.asStateFlow()
+
+    fun setCards(newCards: List<CollectionCard>) {
+        cards.clear()
+        cards.addAll(newCards)
+        _cardsInCollection.value = cards.toList()
+    }
+
+    override suspend fun getAllCards(): List<CollectionCard> = cards.toList()
+
+    override suspend fun addCard(card: CollectionCard) {
+        cards.add(card)
+        _cardsInCollection.value = cards.toList()
+    }
+
+    override suspend fun addCards(cards: List<CollectionCard>) {
+        this.cards.addAll(cards)
+        _cardsInCollection.value = this.cards.toList()
+    }
+
+    override suspend fun getNumberOfCards(): Int = cards.sumOf { it.count }
+
+    override suspend fun getTotalValueOfCardsUSD(): Double = cards.sumOf { it.priceWhenAddedUSD * it.count }
 }

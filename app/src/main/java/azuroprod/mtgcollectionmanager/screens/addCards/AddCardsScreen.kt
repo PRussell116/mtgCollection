@@ -45,12 +45,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import azuroprod.mtgcollectionmanager.R
+import azuroprod.mtgcollectionmanager.database.CollectionCard
 import azuroprod.mtgcollectionmanager.screens.components.SearchBar
 import azuroprod.mtgcollectionmanager.ui.theme.MtgCollectionManagerTheme
 import azuroprod.mtgcollectionmanager.ui.theme.buttonGreen
@@ -66,7 +68,7 @@ import kotlinx.coroutines.launch
 fun AddCardsRoute(
     onBackClick: () -> Unit,
     onScanClick: () -> Unit,
-    onAddCollectionClick: (List<AddCardItem>) -> Unit,
+    onAddCollectionClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AddCardsViewModel = hiltViewModel()
 ) {
@@ -76,10 +78,13 @@ fun AddCardsRoute(
         uiState = uiState,
         onBackClick = onBackClick,
         onScanClick = onScanClick,
-        onAddCollectionClick = onAddCollectionClick,
+        onAddCollectionClick = {
+            viewModel.addCardsToCollection(it)
+            onAddCollectionClick()
+        },
         onSearchQueryChange = { viewModel.onSearchQueryChanged(it) },
-        onQuantityChanged = { id, qty -> viewModel.updateQuantity(id, qty) },
-        onAddCardFromSearch = { id, qty -> viewModel.addOrUpdateCard(id, qty) },
+        onQuantityChanged = { name, qty -> viewModel.updateQuantity(name, qty) },
+        onAddCardFromSearch = { name, qty -> viewModel.addOrUpdateCard(name, qty) },
         onClearSelection = { viewModel.clearSelection() },
         modifier = modifier
     )
@@ -90,7 +95,7 @@ fun AddCardsScreen(
     uiState: AddCardsUiState,
     onBackClick: () -> Unit,
     onScanClick: () -> Unit,
-    onAddCollectionClick: (List<AddCardItem>) -> Unit,
+    onAddCollectionClick: (List<CollectionCard>) -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onQuantityChanged: (String, Int) -> Unit,
     onAddCardFromSearch: (String, Int) -> Unit,
@@ -157,12 +162,10 @@ fun AddCardsScreen(
                 results = uiState.searchResults,
                 onQueryChange = onSearchQueryChange,
                 placeholder = stringResource(R.string.search_card_name),
-                onAddClick = { id, quantity ->
+                onAddClick = { name, quantity ->
                     scope.launch {
-                        onAddCardFromSearch(id,quantity)
-
+                        onAddCardFromSearch(name, quantity)
                         recentlyViewedScrollState.animateScrollToItem(0)
-
                     }
                 }
             )
@@ -222,7 +225,7 @@ fun AddCardsScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            // Selected/Added Cards List (replaces static recently viewed with cards added from search)
+            // Selected/Added Cards List
             LazyColumn(
                 state = recentlyViewedScrollState,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -232,12 +235,12 @@ fun AddCardsScreen(
             ) {
                 items(
                     items = uiState.cardItems,
-                    key = { it.id }
+                    key = { it.name }
                 ) { item ->
                     CardItemRow(
                         item = item,
                         onQuantityChanged = { newQty ->
-                            onQuantityChanged(item.id, newQty)
+                            onQuantityChanged(item.name, newQty)
                         },
                         modifier = Modifier.animateItem()
                     )
@@ -295,7 +298,7 @@ fun AddCardsScreen(
 
                 // Add to collection button
                 Button(
-                    onClick = { onAddCollectionClick(uiState.cardItems.filter { it.initialQuantity > 0 }) },
+                    onClick = { onAddCollectionClick(uiState.cardItems.filter { it.count > 0 }) },
                     colors = ButtonDefaults.buttonColors(containerColor = buttonGreen),
                     shape = RoundedCornerShape(100),
                     modifier = Modifier
@@ -327,11 +330,12 @@ fun AddCardsScreen(
 
 @Composable
 fun CardItemRow(
-    item: AddCardItem,
+    item: CollectionCard,
     onQuantityChanged: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val ctx = LocalContext.current
+    val locale = Locale.current
     Card(
         colors = CardDefaults.cardColors(containerColor = cardBackground),
         shape = RoundedCornerShape(16.dp),
@@ -358,22 +362,15 @@ fun CardItemRow(
                         .background(fernBorder),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (item.img.isNotBlank()) {
+                    if (!item.img.isNullOrBlank()) {
                         AsyncImage(
-                            contentScale = ContentScale.Inside,
                             model = ImageRequest.Builder(ctx)
                                 .data(item.img)
                                 .addHeader("Accept", "application/json")
                                 .addHeader("User-Agent", "MtgCollectionManager/1.0 (Android App)")
                                 .build(),
-                            contentDescription = null
-                        )
-                    } else {
-                        Icon(
-                            painter = painterResource(id = R.drawable.deck_icon),
                             contentDescription = null,
-                            tint = buttonGreen,
-                            modifier = Modifier.size(28.dp)
+                            contentScale = ContentScale.Inside
                         )
                     }
                 }
@@ -390,7 +387,7 @@ fun CardItemRow(
                     Spacer(Modifier.height(2.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = item.setInfo,
+                            text = "Scryfall",
                             color = mutedText,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -404,7 +401,8 @@ fun CardItemRow(
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = item.price,
+                      //  text = String.format("$%.2f", item.priceWhenAddedUSD),
+                        text = String.format(locale = locale.platformLocale,"$%.2f",item.priceWhenAddedUSD),
                         color = buttonGreen,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.bodyMedium
@@ -415,7 +413,7 @@ fun CardItemRow(
             Spacer(Modifier.width(8.dp))
 
             // Quantity selector or Plus button
-            if (item.initialQuantity > 0) {
+            if (item.count > 0) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
@@ -424,7 +422,7 @@ fun CardItemRow(
                         .padding(horizontal = 6.dp, vertical = 4.dp)
                 ) {
                     IconButton(
-                        onClick = { onQuantityChanged(item.initialQuantity - 1) },
+                        onClick = { onQuantityChanged(item.count - 1) },
                         modifier = Modifier.size(28.dp)
                     ) {
                         Icon(
@@ -436,14 +434,14 @@ fun CardItemRow(
                     }
 
                     Text(
-                        text = item.initialQuantity.toString(),
+                        text = item.count.toString(),
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 8.dp)
                     )
 
                     IconButton(
-                        onClick = { onQuantityChanged(item.initialQuantity + 1) },
+                        onClick = { onQuantityChanged(item.count + 1) },
                         modifier = Modifier.size(28.dp)
                     ) {
                         Icon(

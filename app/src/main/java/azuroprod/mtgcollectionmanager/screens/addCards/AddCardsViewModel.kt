@@ -2,7 +2,9 @@ package azuroprod.mtgcollectionmanager.screens.addCards
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import azuroprod.mtgcollectionmanager.database.CollectionCard
 import azuroprod.mtgcollectionmanager.repositories.cardRepository.CardRepository
+import azuroprod.mtgcollectionmanager.repositories.collectionRepository.CollectionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,27 +13,19 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-data class AddCardItem(
-    val id: String,
-    val name: String,
-    val setInfo: String,
-    val price: String,
-    val img: String,
-    val initialQuantity: Int = 0,
-)
-
 data class AddCardsUiState(
     val searchQuery: String = "",
-    val searchResults: List<AddCardItem> = emptyList(),
-    val cardItems: List<AddCardItem> = emptyList()
+    val searchResults: List<CollectionCard> = emptyList(),
+    val cardItems: List<CollectionCard> = emptyList()
 ) {
     val selectedCount: Int
-        get() = cardItems.sumOf { it.initialQuantity }
+        get() = cardItems.sumOf { it.count }
 }
 
 @HiltViewModel
 class AddCardsViewModel @Inject constructor(
-    private val cardRepository: CardRepository
+    private val cardRepository: CardRepository,
+    private val collectionRepository: CollectionRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddCardsUiState())
@@ -44,13 +38,12 @@ class AddCardsViewModel @Inject constructor(
                 try {
                     val response = cardRepository.searchCards(query)
                     val results = response.data.map { card ->
-                        AddCardItem(
-                            id = card.id,
+                        val priceVal = card.prices?.usd?.toDoubleOrNull() ?: 0.0
+                        CollectionCard(
                             name = card.name,
-                            setInfo = "Scryfall",
-                            price = card.prices?.usd?.let { "$$it" } ?: "$0.00",
+                            count = 0,
                             img = card.imageUris?.artCrop ?: "",
-                            initialQuantity = 0
+                            priceWhenAddedUSD = priceVal
                         )
                     }
                     _uiState.update { it.copy(searchResults = results) }
@@ -63,47 +56,53 @@ class AddCardsViewModel @Inject constructor(
         }
     }
 
-    fun addOrUpdateCard(cardId: String, quantity: Int) {
+    fun addOrUpdateCard(cardName: String, quantity: Int) {
         _uiState.update { state ->
-            val cardToAdd = state.searchResults.find { it.id == cardId }
-                ?: state.cardItems.find { it.id == cardId }
+            val cardToAdd = state.searchResults.find { it.name == cardName }
+                ?: state.cardItems.find { it.name == cardName }
                 ?: return@update state
 
             val newQty = quantity.coerceAtLeast(1)
-            val existingIndex = state.cardItems.indexOfFirst { it.id == cardId }
+            val existingIndex = state.cardItems.indexOfFirst { it.name == cardName }
 
             val updatedList = if (existingIndex >= 0) {
-                // Already in list: update quantity in-place (do NOT change position)
                 state.cardItems.mapIndexed { index, item ->
-                    if (index == existingIndex) item.copy(initialQuantity = newQty) else item
+                    if (index == existingIndex) item.copy(count = newQty) else item
                 }
             } else {
-                // Newly added from search results: prepend to top (most recently added first)
-                listOf(cardToAdd.copy(initialQuantity = newQty)) + state.cardItems
+                listOf(cardToAdd.copy(count = newQty)) + state.cardItems
             }
             state.copy(cardItems = updatedList)
         }
     }
 
-    fun updateQuantity(cardId: String, newQuantity: Int) {
+    fun updateQuantity(cardName: String, newQuantity: Int) {
         _uiState.update { state ->
             val qty = newQuantity.coerceAtLeast(0)
             if (qty == 0) {
-                val filtered = state.cardItems.filter { it.id != cardId }
+                val filtered = state.cardItems.filter { it.name != cardName }
                 return@update state.copy(cardItems = filtered)
             }
 
-            // Update in-place (do NOT change position)
-            val updated = state.cardItems.map { item ->
-                if (item.id == cardId) item.copy(initialQuantity = qty) else item
-            }
-            state.copy(cardItems = updated)
+            val existingItem = state.cardItems.find { it.name == cardName } ?: return@update state
+            val updatedItem = existingItem.copy(count = qty)
+
+            val filteredList = state.cardItems.filter { it.name != cardName }
+            val newList = listOf(updatedItem) + filteredList
+
+            state.copy(cardItems = newList)
         }
     }
 
     fun clearSelection() {
         _uiState.update { state ->
             state.copy(cardItems = emptyList())
+        }
+    }
+
+    fun addCardsToCollection(cards: List<CollectionCard>) {
+        viewModelScope.launch {
+            collectionRepository.addCards(cards)
         }
     }
 }

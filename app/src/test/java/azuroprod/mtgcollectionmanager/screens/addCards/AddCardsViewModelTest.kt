@@ -1,12 +1,17 @@
 package azuroprod.mtgcollectionmanager.screens.addCards
 
+import azuroprod.mtgcollectionmanager.database.CollectionCard
 import azuroprod.mtgcollectionmanager.network.Card
 import azuroprod.mtgcollectionmanager.network.ImageUris
 import azuroprod.mtgcollectionmanager.network.Prices
 import azuroprod.mtgcollectionmanager.network.ScryfallSearchResponse
 import azuroprod.mtgcollectionmanager.repositories.cardRepository.CardRepository
+import azuroprod.mtgcollectionmanager.repositories.collectionRepository.CollectionRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -25,18 +30,32 @@ class FakeCardRepo : CardRepository {
     override suspend fun autoComplete(query: String): ScryfallSearchResponse = searchResponse
 }
 
+class FakeCollectionRepo : CollectionRepository {
+    val addedCards = mutableListOf<CollectionCard>()
+    private val _cardsInCollection = MutableStateFlow<List<CollectionCard>>(emptyList())
+    override val cardsInCollection: StateFlow<List<CollectionCard>> = _cardsInCollection.asStateFlow()
+
+    override suspend fun getAllCards(): List<CollectionCard> = addedCards
+    override suspend fun addCard(card: CollectionCard) { addedCards.add(card); _cardsInCollection.value = addedCards.toList() }
+    override suspend fun addCards(cards: List<CollectionCard>) { addedCards.addAll(cards); _cardsInCollection.value = addedCards.toList() }
+    override suspend fun getNumberOfCards(): Int = addedCards.sumOf { it.count }
+    override suspend fun getTotalValueOfCardsUSD(): Double = addedCards.sumOf { it.priceWhenAddedUSD * it.count }
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddCardsViewModelTest {
 
     private val testDispatcher: TestDispatcher = StandardTestDispatcher()
-    private lateinit var fakeRepo: FakeCardRepo
+    private lateinit var fakeCardRepo: FakeCardRepo
+    private lateinit var fakeCollectionRepo: FakeCollectionRepo
     private lateinit var viewModel: AddCardsViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        fakeRepo = FakeCardRepo()
-        viewModel = AddCardsViewModel(fakeRepo)
+        fakeCardRepo = FakeCardRepo()
+        fakeCollectionRepo = FakeCollectionRepo()
+        viewModel = AddCardsViewModel(fakeCardRepo, fakeCollectionRepo)
     }
 
     @After
@@ -65,7 +84,7 @@ class AddCardsViewModelTest {
                 )
             )
         )
-        fakeRepo.searchResponse = ScryfallSearchResponse(
+        fakeCardRepo.searchResponse = ScryfallSearchResponse(
             objectType = "list", totalCards = 1, hasMore = false, data = mockCards
         )
 
@@ -74,12 +93,12 @@ class AddCardsViewModelTest {
             advanceUntilIdle()
         }
 
-        viewModel.addOrUpdateCard("card-123", 2)
+        viewModel.addOrUpdateCard("Black Lotus", 2)
 
         val state = viewModel.uiState.value
         assertEquals(1, state.cardItems.size)
         assertEquals("Black Lotus", state.cardItems.first().name)
-        assertEquals(2, state.cardItems.first().initialQuantity)
+        assertEquals(2, state.cardItems.first().count)
         assertEquals(2, state.selectedCount)
     }
 
@@ -111,7 +130,7 @@ class AddCardsViewModelTest {
                 )
             )
         )
-        fakeRepo.searchResponse = ScryfallSearchResponse(
+        fakeCardRepo.searchResponse = ScryfallSearchResponse(
             objectType = "list", totalCards = 1, hasMore = false, data = mockCards
         )
 
@@ -120,7 +139,7 @@ class AddCardsViewModelTest {
 
         val state = viewModel.uiState.value
         assertEquals("Black Lotus", state.searchResults.first().name)
-        assertEquals("$5000.00", state.searchResults.first().price)
+        assertEquals(5000.00, state.searchResults.first().priceWhenAddedUSD, 0.01)
         assertEquals("https://example.com/lotus.jpg", state.searchResults.first().img)
     }
 }

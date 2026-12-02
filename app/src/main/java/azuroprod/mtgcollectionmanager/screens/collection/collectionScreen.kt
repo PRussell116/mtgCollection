@@ -33,7 +33,7 @@ fun CollectionScreen(
     modifier: Modifier = Modifier,
     viewModel: CollectionViewModel = hiltViewModel(),
 ) {
-    val uiState by viewModel.CollectionUiState.collectAsStateWithLifecycle()
+    val uiState by viewModel.collectionUiState.collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = modifier.background(MaterialTheme.colorScheme.background),
@@ -59,6 +59,8 @@ fun CollectionScreen(
                     onScanClick = onAddCardsClick,
                     onImportCSVClick = {},
                     onAddCardsClick = onAddCardsClick,
+                    totalCollectionValue = uiState.totalCardsValue,
+                    totalCardCount = uiState.cardCount,
                     modifier = Modifier.padding(innerPadding)
                 )
 
@@ -70,7 +72,7 @@ fun CollectionScreen(
                         query = searchQuery,
                         onQueryChange = {
                             searchQuery = it
-                            viewModel.search(it)
+                            //viewModel.search(it)
                         }
                     )
 
@@ -90,15 +92,15 @@ fun CollectionScreen(
                         }
 
 
-                        items(uiState.cards){
-                            CardTile(
-                                url = it.imageUris?.normal.toString(),
-                                title = it.name,
-                                onClick = {},
-                                onMagnify = {},
-                                prices = it.prices
-                            )
-                        }
+//                        items(uiState.cards){
+//                            CardTile(
+//                                url = it.imageUris?.normal.toString(),
+//                                title = it.name,
+//                                onClick = {},
+//                                onMagnify = {},
+//                                prices = it.prices
+//                            )
+//                        }
                     }
                 }
             }

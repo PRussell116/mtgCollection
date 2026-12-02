@@ -30,7 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import azuroprod.mtgcollectionmanager.screens.addCards.AddCardItem
+import azuroprod.mtgcollectionmanager.database.CollectionCard
 import azuroprod.mtgcollectionmanager.screens.addCards.CardItemRow
 import azuroprod.mtgcollectionmanager.ui.theme.MtgCollectionManagerTheme
 import azuroprod.mtgcollectionmanager.ui.theme.buttonGreen
@@ -43,7 +43,7 @@ import azuroprod.mtgcollectionmanager.ui.theme.mutedText
 fun SearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
-    results: List<AddCardItem>,
+    results: List<CollectionCard>,
     modifier: Modifier = Modifier,
     placeholder: String = "Search card name…",
     onAddClick: (String, Int) -> Unit = { _, _ -> },
@@ -99,11 +99,14 @@ fun SearchBar(
                     .weight(1f)
                     .fillMaxWidth()
             ) {
-                items(results) { item ->
+                items(
+                    items = results,
+                    key = { it.name }
+                ) { item ->
                     CardItemRow(
                         item = item,
                         onQuantityChanged = { newQty ->
-                            onAddClick(item.id, newQty)
+                            onAddClick(item.name, newQty)
                             expanded = false
                         }
                     )
