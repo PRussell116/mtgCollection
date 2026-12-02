@@ -7,11 +7,11 @@ import azuroprod.mtgcollectionmanager.network.Prices
 import azuroprod.mtgcollectionmanager.network.ScryfallSearchResponse
 import azuroprod.mtgcollectionmanager.repositories.cardRepository.CardRepository
 import azuroprod.mtgcollectionmanager.repositories.collectionRepository.CollectionRepository
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -23,39 +23,18 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
-class FakeCardRepo : CardRepository {
-    var searchResponse = ScryfallSearchResponse(objectType = "list", totalCards = 0, hasMore = false, data = emptyList())
-    override fun getCards(ids: List<Int>) {}
-    override suspend fun searchCards(query: String): ScryfallSearchResponse = searchResponse
-    override suspend fun autoComplete(query: String): ScryfallSearchResponse = searchResponse
-}
-
-class FakeCollectionRepo : CollectionRepository {
-    val addedCards = mutableListOf<CollectionCard>()
-    private val _cardsInCollection = MutableStateFlow<List<CollectionCard>>(emptyList())
-    override val cardsInCollection: StateFlow<List<CollectionCard>> = _cardsInCollection.asStateFlow()
-
-    override suspend fun getAllCards(): List<CollectionCard> = addedCards
-    override suspend fun addCard(card: CollectionCard) { addedCards.add(card); _cardsInCollection.value = addedCards.toList() }
-    override suspend fun addCards(cards: List<CollectionCard>) { addedCards.addAll(cards); _cardsInCollection.value = addedCards.toList() }
-    override suspend fun getNumberOfCards(): Int = addedCards.sumOf { it.count }
-    override suspend fun getTotalValueOfCardsUSD(): Double = addedCards.sumOf { it.priceWhenAddedUSD * it.count }
-}
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddCardsViewModelTest {
 
     private val testDispatcher: TestDispatcher = StandardTestDispatcher()
-    private lateinit var fakeCardRepo: FakeCardRepo
-    private lateinit var fakeCollectionRepo: FakeCollectionRepo
+    private val cardRepo: CardRepository = mockk(relaxed = true)
+    private val collectionRepo: CollectionRepository = mockk(relaxed = true)
     private lateinit var viewModel: AddCardsViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        fakeCardRepo = FakeCardRepo()
-        fakeCollectionRepo = FakeCollectionRepo()
-        viewModel = AddCardsViewModel(fakeCardRepo, fakeCollectionRepo)
+        viewModel = AddCardsViewModel(cardRepo, collectionRepo)
     }
 
     @After
@@ -84,7 +63,7 @@ class AddCardsViewModelTest {
                 )
             )
         )
-        fakeCardRepo.searchResponse = ScryfallSearchResponse(
+        coEvery { cardRepo.searchCards("Black Lotus") } returns ScryfallSearchResponse(
             objectType = "list", totalCards = 1, hasMore = false, data = mockCards
         )
 
@@ -100,6 +79,64 @@ class AddCardsViewModelTest {
         assertEquals("Black Lotus", state.cardItems.first().name)
         assertEquals(2, state.cardItems.first().count)
         assertEquals(2, state.selectedCount)
+    }
+
+    @Test
+    fun updateQuantity_changesItemCountAndSelectedCount() {
+        val mockCards = listOf(
+            Card(
+                id = "card-123",
+                name = "Sol Ring",
+                imageUris = ImageUris(
+                    small = null, normal = null, large = null, png = null, artCrop = "", borderCrop = null
+                ),
+                prices = Prices(usd = "1.00", usdFoil = null, eur = null, tix = null)
+            )
+        )
+        coEvery { cardRepo.searchCards("Sol Ring") } returns ScryfallSearchResponse(
+            objectType = "list", totalCards = 1, hasMore = false, data = mockCards
+        )
+
+        runTest(testDispatcher) {
+            viewModel.onSearchQueryChanged("Sol Ring")
+            advanceUntilIdle()
+        }
+
+        viewModel.addOrUpdateCard("Sol Ring", 1)
+        assertEquals(1, viewModel.uiState.value.cardItems.first().count)
+
+        viewModel.updateQuantity("Sol Ring", 5)
+        assertEquals(5, viewModel.uiState.value.cardItems.first().count)
+        assertEquals(5, viewModel.uiState.value.selectedCount)
+    }
+
+    @Test
+    fun updateQuantity_toZeroRemovesCardFromList() {
+        val mockCards = listOf(
+            Card(
+                id = "card-123",
+                name = "Sol Ring",
+                imageUris = ImageUris(
+                    small = null, normal = null, large = null, png = null, artCrop = "", borderCrop = null
+                ),
+                prices = Prices(usd = "1.00", usdFoil = null, eur = null, tix = null)
+            )
+        )
+        coEvery { cardRepo.searchCards("Sol Ring") } returns ScryfallSearchResponse(
+            objectType = "list", totalCards = 1, hasMore = false, data = mockCards
+        )
+
+        runTest(testDispatcher) {
+            viewModel.onSearchQueryChanged("Sol Ring")
+            advanceUntilIdle()
+        }
+
+        viewModel.addOrUpdateCard("Sol Ring", 3)
+        assertEquals(1, viewModel.uiState.value.cardItems.size)
+
+        viewModel.updateQuantity("Sol Ring", 0)
+        assertEquals(0, viewModel.uiState.value.cardItems.size)
+        assertEquals(0, viewModel.uiState.value.selectedCount)
     }
 
     @Test
@@ -130,7 +167,7 @@ class AddCardsViewModelTest {
                 )
             )
         )
-        fakeCardRepo.searchResponse = ScryfallSearchResponse(
+        coEvery { cardRepo.searchCards("Black Lotus") } returns ScryfallSearchResponse(
             objectType = "list", totalCards = 1, hasMore = false, data = mockCards
         )
 
@@ -141,5 +178,17 @@ class AddCardsViewModelTest {
         assertEquals("Black Lotus", state.searchResults.first().name)
         assertEquals(5000.00, state.searchResults.first().priceWhenAddedUSD, 0.01)
         assertEquals("https://example.com/lotus.jpg", state.searchResults.first().img)
+    }
+
+    @Test
+    fun addCardsToCollection_callsCollectionRepositoryAddCards() = runTest(testDispatcher) {
+        val testCards = listOf(
+            CollectionCard(id = 1, name = "Black Lotus", count = 2, img = "lotus.jpg", priceWhenAddedUSD = 5000.0)
+        )
+
+        viewModel.addCardsToCollection(testCards)
+        advanceUntilIdle()
+
+        coVerify { collectionRepo.addCards(testCards) }
     }
 }

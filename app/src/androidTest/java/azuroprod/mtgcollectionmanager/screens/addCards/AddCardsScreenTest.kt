@@ -158,4 +158,37 @@ class AddCardsScreenTest {
         assertEquals(1, addedList?.size)
         assertEquals("Atraxa, Praetors’ Voice", addedList?.first()?.name)
     }
+
+    @Test
+    fun testCardItemQuantityButtons() {
+        var updatedName = ""
+        var updatedQty = -1
+        val customState = AddCardsUiState(
+            cardItems = listOf(
+                CollectionCard(name = "Sol Ring", count = 1, img = "", priceWhenAddedUSD = 1.50)
+            )
+        )
+        composeTestRule.setContent {
+            MtgCollectionManagerTheme(darkTheme = true) {
+                AddCardsScreen(
+                    uiState = customState,
+                    onBackClick = {},
+                    onScanClick = {},
+                    onAddCollectionClick = {},
+                    onSearchQueryChange = {},
+                    onQuantityChanged = { name, qty ->
+                        updatedName = name
+                        updatedQty = qty
+                    },
+                    onAddCardFromSearch = { _, _ -> },
+                    onClearSelection = {}
+                )
+            }
+        }
+
+        // Click increase button
+        composeTestRule.onNodeWithContentDescription("Increase").performClick()
+        assertEquals("Sol Ring", updatedName)
+        assertEquals(2, updatedQty)
+    }
 }
