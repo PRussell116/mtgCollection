@@ -55,6 +55,8 @@ class AddCardsViewModelTest {
             Card(
                 id = "card-123",
                 name = "Black Lotus",
+                setName = "alpha",
+                setUri = "1234",
                 imageUris = ImageUris(
                     small = null, normal = null, large = null, png = null, artCrop = "https://example.com/lotus.jpg", borderCrop = null
                 ),
@@ -87,6 +89,8 @@ class AddCardsViewModelTest {
             Card(
                 id = "card-123",
                 name = "Sol Ring",
+                setName = "alpha",
+                setUri = "1234",
                 imageUris = ImageUris(
                     small = null, normal = null, large = null, png = null, artCrop = "", borderCrop = null
                 ),
@@ -116,6 +120,8 @@ class AddCardsViewModelTest {
             Card(
                 id = "card-123",
                 name = "Sol Ring",
+                setName = "alpha",
+                setUri = "1234",
                 imageUris = ImageUris(
                     small = null, normal = null, large = null, png = null, artCrop = "", borderCrop = null
                 ),
@@ -159,6 +165,8 @@ class AddCardsViewModelTest {
             Card(
                 id = "card-123",
                 name = "Black Lotus",
+                setName = "alpha",
+                setUri = "1234",
                 imageUris = ImageUris(
                     small = null, normal = null, large = null, png = null, artCrop = "https://example.com/lotus.jpg", borderCrop = null
                 ),
@@ -183,7 +191,7 @@ class AddCardsViewModelTest {
     @Test
     fun addCardsToCollection_callsCollectionRepositoryAddCards() = runTest(testDispatcher) {
         val testCards = listOf(
-            CollectionCard(id = 1, name = "Black Lotus", count = 2, img = "lotus.jpg", priceWhenAddedUSD = 5000.0)
+            CollectionCard(id = 1, scryfallId = "card-123", name = "Black Lotus", count = 2, img = "lotus.jpg", priceWhenAddedUSD = 5000.0)
         )
 
         viewModel.addCardsToCollection(testCards)

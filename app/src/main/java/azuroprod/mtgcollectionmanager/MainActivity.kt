@@ -23,11 +23,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import azuroprod.mtgcollectionmanager.screens.addCards.AddCardsRoute
+import azuroprod.mtgcollectionmanager.screens.cardDetails.CardDetails
 import azuroprod.mtgcollectionmanager.screens.collection.CollectionScreen
 import azuroprod.mtgcollectionmanager.screens.deckCreation.DeckCreationScreen
 import azuroprod.mtgcollectionmanager.ui.theme.MtgCollectionManagerTheme
@@ -74,7 +77,7 @@ fun MtgCollectionManagerApp() {
         ),
         navigationSuiteItems = {
             AppDestinations.entries
-                .filter { it != AppDestinations.DECKCREATION && it != AppDestinations.ADDCARDS }
+                .filter { it != AppDestinations.DECKCREATION && it != AppDestinations.ADDCARDS && it != AppDestinations.CARDDETAILS }
                 .forEach { dest ->
                     val route = dest.name
                     val selected = currentRoute == route
@@ -121,6 +124,9 @@ fun MtgCollectionManagerApp() {
                             },
                             onAddCardsClick = {
                                 navController.navigate(AppDestinations.ADDCARDS.name)
+                            },
+                            onCardDetailsClick = { card ->
+                                navController.navigate("${AppDestinations.CARDDETAILS.name}/${card.id}")
                             }
                         )
                     }
@@ -153,6 +159,19 @@ fun MtgCollectionManagerApp() {
                             },
                             onScanClick = {},
                             onAddCollectionClick = {
+                                navController.popBackStack()
+                            },
+                            onCardDetailsClick = { card ->
+                                navController.navigate("${AppDestinations.CARDDETAILS.name}/${card.scryfallId}")
+                            }
+                        )
+                    }
+                    composable(
+                        route = "${AppDestinations.CARDDETAILS.name}/{cardId}",
+                        arguments = listOf(navArgument("cardId") { type = NavType.StringType })
+                    ) {
+                        CardDetails(
+                            onBackClick = {
                                 navController.popBackStack()
                             }
                         )

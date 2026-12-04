@@ -45,6 +45,7 @@ fun SearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     results: List<CollectionCard>,
+    onCardDetailsClick: (CollectionCard) -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String = "Search card name…",
     onAddClick: (String, Int) -> Unit = { _, _ -> },
@@ -115,6 +116,9 @@ fun SearchBar(
                         onQuantityChanged = { newQty ->
                             onAddClick(item.name, newQty)
                             expanded = false
+                        },
+                        onCardDetailsClick = {
+                            onCardDetailsClick(item)
                         }
                     )
                 }
@@ -130,7 +134,8 @@ private fun SearchBarPreview() {
         SearchBar(
             query = "",
             onQueryChange = {},
-            results = emptyList()
+            results = emptyList(),
+            onCardDetailsClick = {}
         )
     }
 }

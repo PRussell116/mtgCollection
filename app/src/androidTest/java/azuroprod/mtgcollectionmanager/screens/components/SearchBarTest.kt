@@ -26,7 +26,8 @@ class SearchBarTest {
                 SearchBar(
                     query = "",
                     onQueryChange = { capturedQuery = it },
-                    results = emptyList()
+                    results = emptyList(),
+                    onCardDetailsClick = {}
                 )
             }
         }
@@ -38,7 +39,7 @@ class SearchBarTest {
     @Test
     fun testSearchBarDisplaysResults() {
         val mockResults = listOf(
-            CollectionCard(name = "Black Lotus", count = 0, img = "", priceWhenAddedUSD = 5000.0)
+            CollectionCard(scryfallId = "card-1", name = "Black Lotus", count = 0, img = "", priceWhenAddedUSD = 5000.0)
         )
 
         composeTestRule.setContent {
@@ -47,7 +48,8 @@ class SearchBarTest {
                     query = "Black",
                     onQueryChange = {},
                     results = mockResults,
-                    onAddClick = { _, _ -> }
+                    onAddClick = { _, _ -> },
+                    onCardDetailsClick = {}
                 )
             }
         }

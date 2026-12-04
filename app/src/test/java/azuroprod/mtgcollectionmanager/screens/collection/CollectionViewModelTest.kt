@@ -68,8 +68,8 @@ class CollectionViewModelTest {
     @Test
     fun collectionData_loadsCardCountAndTotalValueFromRepository() = runTest(testDispatcher) {
         val testCards = listOf(
-            CollectionCard(id = 1, name = "Atraxa", count = 2, img = null, priceWhenAddedUSD = 30.0),
-            CollectionCard(id = 2, name = "Sol Ring", count = 4, img = null, priceWhenAddedUSD = 1.5)
+            CollectionCard(id = 1, scryfallId = "card-1", name = "Atraxa", count = 2, img = null, priceWhenAddedUSD = 30.0),
+            CollectionCard(id = 2, scryfallId = "card-2", name = "Sol Ring", count = 4, img = null, priceWhenAddedUSD = 1.5)
         )
         cardsFlow.value = testCards
         coEvery { fakeCollectionRepository.getNumberOfCards() } returns 6
@@ -95,7 +95,7 @@ class CollectionViewModelTest {
         assertEquals(0.0, viewModel.collectionUiState.value.totalCardsValue, 0.01)
 
         cardsFlow.value = listOf(
-            CollectionCard(id = 1, name = "Black Lotus", count = 1, img = null, priceWhenAddedUSD = 5000.0)
+            CollectionCard(id = 1, scryfallId = "card-1", name = "Black Lotus", count = 1, img = null, priceWhenAddedUSD = 5000.0)
         )
         advanceUntilIdle()
 
@@ -114,7 +114,7 @@ class CollectionViewModelTest {
 
         // First emission
         cardsFlow.value = listOf(
-            CollectionCard(id = 1, name = "Sol Ring", count = 2, img = null, priceWhenAddedUSD = 1.50)
+            CollectionCard(id = 1, scryfallId = "card-1", name = "Sol Ring", count = 2, img = null, priceWhenAddedUSD = 1.50)
         )
         advanceUntilIdle()
         assertEquals(2, viewModel.collectionUiState.value.cardCount)
@@ -122,8 +122,8 @@ class CollectionViewModelTest {
 
         // Second emission with additional card
         cardsFlow.value = listOf(
-            CollectionCard(id = 1, name = "Sol Ring", count = 2, img = null, priceWhenAddedUSD = 1.50),
-            CollectionCard(id = 2, name = "Mana Crypt", count = 1, img = null, priceWhenAddedUSD = 180.00)
+            CollectionCard(id = 1, scryfallId = "card-1", name = "Sol Ring", count = 2, img = null, priceWhenAddedUSD = 1.50),
+            CollectionCard(id = 2, scryfallId = "card-2", name = "Mana Crypt", count = 1, img = null, priceWhenAddedUSD = 180.00)
         )
         advanceUntilIdle()
         assertEquals(3, viewModel.collectionUiState.value.cardCount)

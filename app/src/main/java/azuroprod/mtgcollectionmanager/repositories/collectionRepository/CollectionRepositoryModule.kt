@@ -24,6 +24,7 @@ object CollectionRepositoryModule {
         name = "collection-database"
     )
         .setDriver(AndroidSQLiteDriver())
+        .fallbackToDestructiveMigration()
         .build()
     
     @Singleton

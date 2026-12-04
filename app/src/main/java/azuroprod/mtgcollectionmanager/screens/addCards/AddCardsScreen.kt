@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -46,6 +47,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,6 +71,7 @@ fun AddCardsRoute(
     onBackClick: () -> Unit,
     onScanClick: () -> Unit,
     onAddCollectionClick: () -> Unit,
+    onCardDetailsClick:(CollectionCard) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AddCardsViewModel = hiltViewModel()
 ) {
@@ -86,6 +89,7 @@ fun AddCardsRoute(
         onQuantityChanged = { name, qty -> viewModel.updateQuantity(name, qty) },
         onAddCardFromSearch = { name, qty -> viewModel.addOrUpdateCard(name, qty) },
         onClearSelection = { viewModel.clearSelection() },
+        onCardDetailsClick = onCardDetailsClick,
         modifier = modifier
     )
 }
@@ -100,6 +104,7 @@ fun AddCardsScreen(
     onQuantityChanged: (String, Int) -> Unit,
     onAddCardFromSearch: (String, Int) -> Unit,
     onClearSelection: () -> Unit,
+    onCardDetailsClick: (CollectionCard) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val recentlyViewedScrollState = rememberLazyListState()
@@ -167,7 +172,8 @@ fun AddCardsScreen(
                         onAddCardFromSearch(name, quantity)
                         recentlyViewedScrollState.animateScrollToItem(0)
                     }
-                }
+                },
+                onCardDetailsClick = onCardDetailsClick
             )
 
             Spacer(Modifier.height(12.dp))
@@ -238,6 +244,9 @@ fun AddCardsScreen(
                     key = { it.name }
                 ) { item ->
                     CardItemRow(
+                        onCardDetailsClick = {
+                            onCardDetailsClick(item)
+                        },
                         item = item,
                         onQuantityChanged = { newQty ->
                             onQuantityChanged(item.name, newQty)
@@ -331,6 +340,7 @@ fun AddCardsScreen(
 @Composable
 fun CardItemRow(
     item: CollectionCard,
+    onCardDetailsClick: () -> Unit,
     onQuantityChanged: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -340,7 +350,11 @@ fun CardItemRow(
         colors = CardDefaults.cardColors(containerColor = cardBackground),
         shape = RoundedCornerShape(16.dp),
         border = androidx.compose.foundation.BorderStroke(1.dp, fernBorder),
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable{
+                onCardDetailsClick()
+            }
     ) {
         Row(
             modifier = Modifier
@@ -387,9 +401,12 @@ fun CardItemRow(
                     Spacer(Modifier.height(2.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "Scryfall",
+                            text = item.setName?:"",
                             color = mutedText,
-                            style = MaterialTheme.typography.bodySmall
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.widthIn(max = 150.dp)
                         )
                         Spacer(Modifier.width(4.dp))
                         Icon(
@@ -478,14 +495,61 @@ fun CardItemRow(
 private fun AddCardsScreenPreview() {
     MtgCollectionManagerTheme(darkTheme = true) {
         AddCardsScreen(
-            uiState = AddCardsUiState(),
+            uiState = AddCardsUiState(
+                cardItems = listOf(
+                    CollectionCard(
+                        id = 1,
+                        name ="niv mizzet",
+                        count = 1,
+                        img = "",
+                        priceWhenAddedUSD = 5.0,
+                        setName = "REALLYREALLYLONGSETNAME",
+                        setUri = "",
+                        scryfallId = ""
+                    )
+                )
+            ),
             onBackClick = {},
             onScanClick = {},
             onAddCollectionClick = {},
             onSearchQueryChange = {},
             onQuantityChanged = { _, _ -> },
             onAddCardFromSearch = { _, _ -> },
-            onClearSelection = {}
+            onClearSelection = {},
+            onCardDetailsClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF0D1117)
+@Composable
+private fun AddCardsScreenSearchOpenPreview() {
+    MtgCollectionManagerTheme(darkTheme = true) {
+        AddCardsScreen(
+            uiState = AddCardsUiState(
+                cardItems = emptyList(),
+                searchQuery = "Billy",
+                searchResults = listOf(
+                    CollectionCard(
+                        id = 1,
+                        scryfallId = "",
+                        name ="niv mizzet",
+                        count = 0,
+                        img = "",
+                        priceWhenAddedUSD = 5.0,
+                        setName = "REALLYREALLYLONGSETNAME",
+                        setUri = ""
+                    )
+                )
+            ),
+            onBackClick = {},
+            onScanClick = {},
+            onAddCollectionClick = {},
+            onSearchQueryChange = {},
+            onQuantityChanged = { _, _ -> },
+            onAddCardFromSearch = { _, _ -> },
+            onClearSelection = {},
+            onCardDetailsClick = {}
         )
     }
 }

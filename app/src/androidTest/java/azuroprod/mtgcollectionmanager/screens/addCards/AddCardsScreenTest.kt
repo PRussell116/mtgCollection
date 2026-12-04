@@ -35,7 +35,8 @@ class AddCardsScreenTest {
                     onSearchQueryChange = {},
                     onQuantityChanged = { _, _ -> },
                     onAddCardFromSearch = { _, _ -> },
-                    onClearSelection = {}
+                    onClearSelection = {},
+                    onCardDetailsClick = {}
                 )
             }
         }
@@ -49,7 +50,7 @@ class AddCardsScreenTest {
     @Test
     fun testQuantityIncrementAndClear() {
         var cleared = false
-        var currentState by mutableStateOf(AddCardsUiState(cardItems = listOf(CollectionCard(name = "Sol Ring", count = 2, img = "", priceWhenAddedUSD = 1.42))))
+        var currentState by mutableStateOf(AddCardsUiState(cardItems = listOf(CollectionCard(scryfallId = "card-1", name = "Sol Ring", count = 2, img = "", priceWhenAddedUSD = 1.42))))
 
         composeTestRule.setContent {
             MtgCollectionManagerTheme(darkTheme = true) {
@@ -70,7 +71,8 @@ class AddCardsScreenTest {
                         currentState = AddCardsUiState(
                             cardItems = currentState.cardItems.map { it.copy(count = 0) }
                         )
-                    }
+                    },
+                    onCardDetailsClick = {}
                 )
             }
         }
@@ -99,7 +101,8 @@ class AddCardsScreenTest {
                     onSearchQueryChange = {},
                     onQuantityChanged = { _, _ -> },
                     onAddCardFromSearch = { _, _ -> },
-                    onClearSelection = {}
+                    onClearSelection = {},
+                    onCardDetailsClick = {}
                 )
             }
         }
@@ -121,7 +124,8 @@ class AddCardsScreenTest {
                     onSearchQueryChange = { capturedQuery = it },
                     onQuantityChanged = { _, _ -> },
                     onAddCardFromSearch = { _, _ -> },
-                    onClearSelection = {}
+                    onClearSelection = {},
+                    onCardDetailsClick = {}
                 )
             }
         }
@@ -135,7 +139,7 @@ class AddCardsScreenTest {
         var addedList: List<CollectionCard>? = null
         val customState = AddCardsUiState(
             cardItems = listOf(
-                CollectionCard(name = "Atraxa, Praetors’ Voice", count = 2, img = "", priceWhenAddedUSD = 33.00)
+                CollectionCard(scryfallId = "card-1", name = "Atraxa, Praetors’ Voice", count = 2, img = "", priceWhenAddedUSD = 33.00)
             )
         )
         composeTestRule.setContent {
@@ -148,7 +152,8 @@ class AddCardsScreenTest {
                     onSearchQueryChange = {},
                     onQuantityChanged = { _, _ -> },
                     onAddCardFromSearch = { _, _ -> },
-                    onClearSelection = {}
+                    onClearSelection = {},
+                    onCardDetailsClick = {}
                 )
             }
         }
@@ -165,7 +170,7 @@ class AddCardsScreenTest {
         var updatedQty = -1
         val customState = AddCardsUiState(
             cardItems = listOf(
-                CollectionCard(name = "Sol Ring", count = 1, img = "", priceWhenAddedUSD = 1.50)
+                CollectionCard(scryfallId = "card-1", name = "Sol Ring", count = 1, img = "", priceWhenAddedUSD = 1.50)
             )
         )
         composeTestRule.setContent {
@@ -181,7 +186,8 @@ class AddCardsScreenTest {
                         updatedQty = qty
                     },
                     onAddCardFromSearch = { _, _ -> },
-                    onClearSelection = {}
+                    onClearSelection = {},
+                    onCardDetailsClick = {}
                 )
             }
         }
@@ -190,5 +196,34 @@ class AddCardsScreenTest {
         composeTestRule.onNodeWithContentDescription("Increase").performClick()
         assertEquals("Sol Ring", updatedName)
         assertEquals(2, updatedQty)
+    }
+
+    @Test
+    fun testCardItemClickTriggersCardDetails() {
+        var clickedCardName = ""
+        val customState = AddCardsUiState(
+            cardItems = listOf(
+                CollectionCard(scryfallId = "card-123", name = "Sol Ring", count = 1, img = "", priceWhenAddedUSD = 1.50)
+            )
+        )
+        composeTestRule.setContent {
+            MtgCollectionManagerTheme(darkTheme = true) {
+                AddCardsScreen(
+                    uiState = customState,
+                    onBackClick = {},
+                    onScanClick = {},
+                    onAddCollectionClick = {},
+                    onSearchQueryChange = {},
+                    onQuantityChanged = { _, _ -> },
+                    onAddCardFromSearch = { _, _ -> },
+                    onClearSelection = {},
+                    onCardDetailsClick = { card -> clickedCardName = card.name }
+                )
+            }
+        }
+
+        // Click on the card item row
+        composeTestRule.onNodeWithText("Sol Ring").performClick()
+        assertEquals("Sol Ring", clickedCardName)
     }
 }

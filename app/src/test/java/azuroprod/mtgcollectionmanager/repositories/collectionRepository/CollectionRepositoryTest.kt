@@ -57,7 +57,7 @@ class CollectionRepositoryTest {
 
     @Test
     fun addCard_updatesRepositoryAndFlow() = runTest(testDispatcher) {
-        val card = CollectionCard(id = 1, name = "Black Lotus", count = 1, img = "lotus.jpg", priceWhenAddedUSD = 5000.0)
+        val card = CollectionCard(id = 1, scryfallId = "card-1", name = "Black Lotus", count = 1, img = "lotus.jpg", priceWhenAddedUSD = 5000.0)
         repository.addCard(card)
         advanceUntilIdle()
 
@@ -72,8 +72,8 @@ class CollectionRepositoryTest {
     @Test
     fun addCards_insertsMultipleCards() = runTest(testDispatcher) {
         val cardList = listOf(
-            CollectionCard(id = 1, name = "Sol Ring", count = 2, img = "sol.jpg", priceWhenAddedUSD = 1.5),
-            CollectionCard(id = 2, name = "Atraxa", count = 1, img = "atraxa.jpg", priceWhenAddedUSD = 30.0)
+            CollectionCard(id = 1, scryfallId = "card-1", name = "Sol Ring", count = 2, img = "sol.jpg", priceWhenAddedUSD = 1.5),
+            CollectionCard(id = 2, scryfallId = "card-2", name = "Atraxa", count = 1, img = "atraxa.jpg", priceWhenAddedUSD = 30.0)
         )
         repository.addCards(cardList)
         advanceUntilIdle()
@@ -85,11 +85,11 @@ class CollectionRepositoryTest {
 
     @Test
     fun addCard_whenCardAlreadyExists_replacesOrUpdatesCard() = runTest(testDispatcher) {
-        val cardInitial = CollectionCard(id = 1, name = "Lightning Bolt", count = 2, img = "bolt.jpg", priceWhenAddedUSD = 1.0)
+        val cardInitial = CollectionCard(id = 1, scryfallId = "card-1", name = "Lightning Bolt", count = 2, img = "bolt.jpg", priceWhenAddedUSD = 1.0)
         repository.addCard(cardInitial)
         advanceUntilIdle()
 
-        val cardUpdated = CollectionCard(id = 1, name = "Lightning Bolt", count = 4, img = "bolt.jpg", priceWhenAddedUSD = 1.25)
+        val cardUpdated = CollectionCard(id = 1, scryfallId = "card-1", name = "Lightning Bolt", count = 4, img = "bolt.jpg", priceWhenAddedUSD = 1.25)
         repository.addCard(cardUpdated)
         advanceUntilIdle()
 

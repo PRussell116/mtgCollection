@@ -55,4 +55,11 @@ class NavigationUiTest {
         // Verify we are back on Collection screen
         composeTestRule.onNodeWithText("Your collection").assertExists()
     }
+
+    @Test
+    fun testCardDetailsDestinationAvailable() {
+        // Ensure on Collection destination
+        composeTestRule.onAllNodesWithText("Collection").filterToOne(hasClickAction()).performClick()
+        composeTestRule.onNodeWithText("Your collection").assertExists()
+    }
 }

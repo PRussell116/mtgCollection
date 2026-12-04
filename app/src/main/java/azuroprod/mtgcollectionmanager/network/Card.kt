@@ -13,7 +13,15 @@ data class Card(
     @SerializedName("id") val id: String,
     @SerializedName("name") val name: String,
     @SerializedName("image_uris") val imageUris: ImageUris?,
-    @SerializedName("prices") val prices: Prices?
+    @SerializedName("prices") val prices: Prices?,
+    @SerializedName("set_name") val setName: String?,
+    @SerializedName("set_uri") val setUri: String?,
+
+    // game play fields
+    @SerializedName("type_line") val typeLine: String? = null,
+    @SerializedName("oracle_text") val oracleText: String? = null,
+    @SerializedName("cmc") val cmc: Double? = null,
+    @SerializedName("mana_cost") val manaCost: String? = null
 )
 
 data class ImageUris(

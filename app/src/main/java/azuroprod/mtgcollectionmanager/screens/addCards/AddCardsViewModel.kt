@@ -41,9 +41,12 @@ class AddCardsViewModel @Inject constructor(
                         val priceVal = card.prices?.usd?.toDoubleOrNull() ?: 0.0
                         CollectionCard(
                             name = card.name,
+                            scryfallId = card.id,
                             count = 0,
                             img = card.imageUris?.artCrop ?: "",
-                            priceWhenAddedUSD = priceVal
+                            priceWhenAddedUSD = priceVal,
+                            setName = card.setName,
+                            setUri = card.setUri
                         )
                     }
                     _uiState.update { it.copy(searchResults = results) }

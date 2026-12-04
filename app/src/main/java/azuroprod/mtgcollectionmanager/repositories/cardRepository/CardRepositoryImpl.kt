@@ -1,8 +1,9 @@
 package azuroprod.mtgcollectionmanager.repositories.cardRepository
 
+import android.util.Log
+import azuroprod.mtgcollectionmanager.network.Card
 import azuroprod.mtgcollectionmanager.network.ScryfallApiService
 import azuroprod.mtgcollectionmanager.network.ScryfallSearchResponse
-import android.util.Log
 
 class CardRepositoryImpl(
     val scryfallApi: ScryfallApiService
@@ -22,6 +23,12 @@ class CardRepositoryImpl(
 
     override suspend fun autoComplete(query: String): ScryfallSearchResponse {
         return scryfallApi.autoComplete(query)
+    }
+
+    override suspend fun getCardById(id: String): Card{
+        Log.d(TAG, "getCardById: $id")
+        val card = scryfallApi.getCardById(id)
+        return card
     }
 
     companion object{

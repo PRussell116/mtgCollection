@@ -10,7 +10,8 @@ enum class AppDestinations(
     SCAN(R.string.nav_scan),
     WISHLIST(R.string.nav_wishlist),
     DECKCREATION(R.string.app_name),
-    ADDCARDS(R.string.add_cards_title);
+    ADDCARDS(R.string.add_cards_title),
+    CARDDETAILS(R.string.nav_scan);
 
     val icon: Int
         get() = when (this) {
@@ -20,5 +21,6 @@ enum class AppDestinations(
             WISHLIST -> R.drawable.heart_icon
             DECKCREATION -> R.drawable.grid_icon
             ADDCARDS -> R.drawable.grid_icon
+            CARDDETAILS -> R.drawable.grid_icon
         }
 }

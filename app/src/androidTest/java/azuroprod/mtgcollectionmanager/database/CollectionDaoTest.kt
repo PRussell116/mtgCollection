@@ -40,7 +40,7 @@ class CollectionDaoTest {
 
     @Test
     fun insertAndGetCards() = runTest {
-        val card = CollectionCard(name = "Black Lotus", count = 2, img = "lotus.jpg", priceWhenAddedUSD = 5000.0)
+        val card = CollectionCard(scryfallId = "card-1", name = "Black Lotus", count = 2, img = "lotus.jpg", priceWhenAddedUSD = 5000.0)
         dao.insertCard(card)
 
         val cards = dao.getAll()
@@ -51,8 +51,8 @@ class CollectionDaoTest {
 
     @Test
     fun getNumberOfCardsAndTotalValue() = runTest {
-        val card1 = CollectionCard(name = "Sol Ring", count = 3, img = "sol.jpg", priceWhenAddedUSD = 2.0)
-        val card2 = CollectionCard(name = "Atraxa", count = 1, img = "atraxa.jpg", priceWhenAddedUSD = 30.0)
+        val card1 = CollectionCard(scryfallId = "card-2", name = "Sol Ring", count = 3, img = "sol.jpg", priceWhenAddedUSD = 2.0)
+        val card2 = CollectionCard(scryfallId = "card-3", name = "Atraxa", count = 1, img = "atraxa.jpg", priceWhenAddedUSD = 30.0)
         dao.insertCards(listOf(card1, card2))
 
         val count = dao.getNumberOfCards()

@@ -54,23 +54,12 @@
         </DropdownSelection>
         <DialogSelection />
       </SelectionState>
-      <SelectionState runConfigName="testAddCardsManualNavigation()">
+      <SelectionState runConfigName="CardDetailsTest">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-12-02T10:09:27.850445600Z">
+        <DropdownSelection timestamp="2026-12-02T10:07:36.345409100Z">
           <Target type="DEFAULT_BOOT">
             <handle>
               <DeviceId pluginId="PhysicalDevice" identifier="serial=59091FDCR00096" />
-            </handle>
-          </Target>
-        </DropdownSelection>
-        <DialogSelection />
-      </SelectionState>
-      <SelectionState runConfigName="testDeckCreationNavigation()">
-        <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-09-23T15:20:29.650988400Z">
-          <Target type="DEFAULT_BOOT">
-            <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\Peter\.android\avd\Pixel_10_2.avd" />
             </handle>
           </Target>
         </DropdownSelection>

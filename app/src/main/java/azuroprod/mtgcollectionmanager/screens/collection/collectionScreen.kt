@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import azuroprod.mtgcollectionmanager.database.CollectionCard
 import azuroprod.mtgcollectionmanager.screens.components.DeckPreview
 import azuroprod.mtgcollectionmanager.screens.components.SearchBar
 
@@ -30,6 +31,7 @@ import azuroprod.mtgcollectionmanager.screens.components.SearchBar
 fun CollectionScreen(
     onAddDeckClick: () -> Unit,
     onAddCardsClick: () -> Unit,
+    onCardDetailsClick: (CollectionCard) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CollectionViewModel = hiltViewModel(),
 ) {
@@ -73,7 +75,8 @@ fun CollectionScreen(
                         onQueryChange = {
                             searchQuery = it
                             //viewModel.search(it)
-                        }
+                        },
+                        onCardDetailsClick = onCardDetailsClick
                     )
 
                     LazyVerticalGrid(

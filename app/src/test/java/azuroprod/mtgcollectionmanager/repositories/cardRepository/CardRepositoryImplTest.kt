@@ -1,5 +1,6 @@
 package azuroprod.mtgcollectionmanager.repositories.cardRepository
 
+import azuroprod.mtgcollectionmanager.network.Card
 import azuroprod.mtgcollectionmanager.network.ScryfallApiService
 import azuroprod.mtgcollectionmanager.network.ScryfallSearchResponse
 import io.mockk.coEvery
@@ -40,5 +41,23 @@ class CardRepositoryImplTest {
 
         val result = repository.autoComplete("Lot")
         assertEquals(mockResponse, result)
+    }
+
+    @Test
+    fun getCardById_returnsCardFromApi() = runTest(testDispatcher) {
+        val mockCard = Card(
+            id = "card-86c5",
+            name = "Niv-Mizzet",
+            imageUris = null,
+            prices = null,
+            setName = "Guilds of Ravnica",
+            setUri = "https://example.com/set",
+            typeLine = "Legendary Creature — Dragon Wizard"
+        )
+        coEvery { apiService.getCardById("card-86c5") } returns mockCard
+
+        val result = repository.getCardById("card-86c5")
+        assertEquals(mockCard, result)
+        assertEquals("Legendary Creature — Dragon Wizard", result.typeLine)
     }
 }

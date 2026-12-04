@@ -32,7 +32,7 @@ class CollectionRepositoryMockTest {
 
     @Test
     fun addCard_callsDaoInsertAndUpdatesFlow() = runTest(testDispatcher) {
-        val card = CollectionCard(id = 1, name = "Black Lotus", count = 1, img = "lotus.jpg", priceWhenAddedUSD = 5000.0)
+        val card = CollectionCard(id = 1, scryfallId = "card-123", name = "Black Lotus", count = 1, img = "lotus.jpg", priceWhenAddedUSD = 5000.0)
         coEvery { dao.getAll() } returns listOf(card)
         coEvery { dao.getNumberOfCards() } returns 1
         coEvery { dao.getTotalCollectionValue() } returns 5000.0
